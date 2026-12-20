@@ -75,6 +75,8 @@ class Pegelonline:
     country = "DE"
     measures = frozenset(TIMESERIES)
     update_intervals: Mapping[str, timedelta] = UPDATE_INTERVALS
+    licence = LICENCE
+    licence_url = LICENCE_URL
     notice: str | None = NOTICE
 
     def __init__(

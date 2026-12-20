@@ -92,12 +92,18 @@ class GovData:
         # No published limit; the terms of use forbid excessive load.
         self._bucket = bucket or TokenBucket(capacity=2, refill_per_second=1.0)
 
-    async def search(self, query: str, limit: int = 10) -> list[DatasetSummary]:
-        """Datasets matching `query`, best match first; `limit` is capped at MAX_RESULTS."""
-        if limit < 1:
-            raise ValueError("limit must be >= 1")
+    async def search(self, query: str, limit: int = 10, start: int = 0) -> list[DatasetSummary]:
+        """Datasets matching `query`, best match first, skipping the first `start`.
+
+        `limit` is capped at MAX_RESULTS.
+        """
+        if limit < 1 or start < 0:
+            raise ValueError("limit must be >= 1 and start >= 0")
         rows = min(limit, MAX_RESULTS)
-        result = await self._action("package_search", {"q": query, "rows": str(rows)})
+        params = {"q": query, "rows": str(rows)}
+        if start:
+            params["start"] = str(start)
+        result = await self._action("package_search", params)
         found = parse(_SearchResult, result, "govdata package_search").results
         summaries = []
         for item in found:

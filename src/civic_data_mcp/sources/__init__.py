@@ -29,6 +29,8 @@ class Source(Protocol):
     country: str  # ISO 3166-1 alpha-2
     measures: frozenset[str]  # measure names `fetch` accepts
     update_intervals: Mapping[str, timedelta]  # how often upstream refreshes each measure
+    licence: str  # one licence covers all of a source's readings
+    licence_url: str
     notice: str | None  # caveat to show users with this source's data, e.g. "unchecked raw data"
 
     async def fetch(self, measure: str) -> list[Reading]:
