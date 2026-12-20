@@ -106,6 +106,7 @@ class DataGovSg:
     country = "SG"
     measures = frozenset(WEATHER) | {PM25}
     update_intervals: Mapping[str, timedelta] = UPDATE_INTERVALS
+    notice: str | None = None
 
     def __init__(
         self, http: httpx.AsyncClient, bucket: TokenBucket | None = None, retries: int = 3

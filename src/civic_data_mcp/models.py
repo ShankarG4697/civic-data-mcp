@@ -27,6 +27,7 @@ class Reading(BaseModel):
     unit: str  # e.g. "°C", "mm", "µg/m³"
     value: float
     observed_at: AwareDatetime  # when the source says it was measured, stored in UTC
+    note: str | None = None  # upstream caveat for this reading, e.g. "maintenance, values wrong"
 
     @field_validator("observed_at")
     @classmethod
