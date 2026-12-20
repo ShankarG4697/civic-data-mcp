@@ -1,21 +1,45 @@
-"""Minimum-interval rate limiter, one instance per upstream API."""
+"""Async token-bucket rate limiter. Each source adapter owns one bucket."""
 
 import asyncio
 import time
+from collections.abc import Awaitable, Callable
 
 
-class RateLimiter:
-    # ponytail: fixed spacing between calls, no burst allowance; upgrade to a token bucket if an
-    # API publishes burst quotas worth using.
-    def __init__(self, min_interval_seconds: float) -> None:
-        self._interval = min_interval_seconds
-        self._last = float("-inf")
-        self._lock = asyncio.Lock()
+class TokenBucket:
+    """Holds up to `capacity` tokens, refilled continuously at `refill_per_second`.
 
-    async def wait(self) -> None:
-        """Block until at least `min_interval_seconds` have passed since the previous call."""
+    Over any window of `t` seconds it allows at most `capacity + refill_per_second * t` calls.
+    `clock` and `sleep` are injectable so tests run on a fake clock.
+    """
+
+    def __init__(
+        self,
+        capacity: float,
+        refill_per_second: float,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    ) -> None:
+        if capacity < 1 or refill_per_second <= 0:
+            raise ValueError("capacity must be >= 1 and refill_per_second > 0")
+        self._capacity = capacity
+        self._rate = refill_per_second
+        self._clock = clock
+        self._sleep = sleep
+        self._tokens = capacity
+        self._updated = clock()
+        self._lock = asyncio.Lock()  # callers queue in arrival order
+
+    async def acquire(self) -> None:
+        """Wait until a token is available, then take it."""
         async with self._lock:
-            delay = self._last + self._interval - time.monotonic()
-            if delay > 0:
-                await asyncio.sleep(delay)
-            self._last = time.monotonic()
+            while True:
+                now = self._clock()
+                self._tokens = min(
+                    self._capacity, self._tokens + (now - self._updated) * self._rate
+                )
+                self._updated = now
+                if self._tokens >= 1:
+                    self._tokens -= 1
+                    return
+                await self._sleep((1 - self._tokens) / self._rate)
