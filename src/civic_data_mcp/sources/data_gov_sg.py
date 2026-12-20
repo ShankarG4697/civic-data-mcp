@@ -13,7 +13,7 @@ from pydantic import AwareDatetime, BaseModel, Field, ValidationError
 
 from civic_data_mcp.models import Location, Reading
 from civic_data_mcp.ratelimit import TokenBucket
-from civic_data_mcp.sources import UpstreamError
+from civic_data_mcp.sources import UpstreamError, get_with_retry
 
 BASE_URL = "https://api-open.data.gov.sg/v2/real-time/api"
 LICENCE = "Singapore Open Data Licence v1.0"
@@ -94,8 +94,11 @@ class DataGovSg:
     country = "SG"
     measures = frozenset(WEATHER) | {PM25}
 
-    def __init__(self, http: httpx.AsyncClient, bucket: TokenBucket | None = None) -> None:
+    def __init__(
+        self, http: httpx.AsyncClient, bucket: TokenBucket | None = None, retries: int = 3
+    ) -> None:
         self._http = http
+        self._retries = retries
         # Upstream allows 6 keyless calls per fixed 10 s window. A bucket allows
         # capacity + rate * 10 calls in any 10 s: 1 + 0.4 * 10 = 5, one call of margin for
         # network latency. The bucket is per instance, so share one instance per process.
@@ -113,8 +116,9 @@ class DataGovSg:
 
     async def _get(self, path: str) -> Any:
         """Return the envelope's `data`, or raise UpstreamError for any HTTP or API error."""
-        await self._bucket.acquire()
-        response = await self._http.get(f"{BASE_URL}/{path}")
+        response = await get_with_retry(
+            self._http, f"{BASE_URL}/{path}", self._bucket, retries=self._retries
+        )
         try:
             body: _Envelope | None = _Envelope.model_validate_json(response.content)
         except ValidationError:

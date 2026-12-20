@@ -10,7 +10,8 @@ from civic_data_mcp.sources.data_gov_sg import DataGovSg
 
 
 def offline(handler: Any) -> DataGovSg:
-    return DataGovSg(httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    # retries=0: error tests check one response; retry behaviour is tested in test_retry.py
+    return DataGovSg(httpx.AsyncClient(transport=httpx.MockTransport(handler)), retries=0)
 
 
 def test_satisfies_source_protocol() -> None:
