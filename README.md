@@ -13,7 +13,8 @@ Sources:
 
 All sources are public and need no API keys. The server never writes to any upstream system.
 
-> Status: week 1, project skeleton. The only tool today is `list_sources`, a placeholder.
+> Status: week 1. The Singapore adapter fetches live data; MCP tools for it arrive in week 3.
+> The only tool today is `list_sources`, a placeholder.
 
 ## Quickstart
 
@@ -85,9 +86,11 @@ Adding a country means adding one adapter module. Nothing else changes.
 ## Roadmap
 
 - [x] Week 1: project skeleton, CI, placeholder tool
-- [ ] Singapore: real-time weather (temperature, rainfall, humidity, wind)
-- [ ] Singapore: air quality (PSI, PM2.5)
+- [x] Shared reading model and per-source token-bucket rate limiter
+- [x] Singapore adapter: temperature, rainfall, humidity, wind speed and direction, PM2.5
+- [ ] Singapore: PSI
 - [ ] Germany: PEGELONLINE stations and current water levels
+- [ ] Cache with freshness reporting
 - [ ] Tools: find stations near a location, latest readings, data freshness
 - [ ] Netherlands source
 - [ ] Publish to PyPI
