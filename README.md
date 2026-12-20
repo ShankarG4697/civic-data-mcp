@@ -193,15 +193,21 @@ agent.
   approved every merge.
 - **Claude Code wrote most of the code and tests,** made the live API calls that showed where the
   documentation and the real responses differ, and recorded the test cassettes.
-- **Every change went through review before push.** Each pull request was reviewed by Claude
-  Code's code-review and security-review tools, and the findings were fixed before pushing. In
-  week 2 the reviews found about 30 issues, among them personal data in recorded GovData
-  responses, a harvest date mistaken for the data's change date, and readings flagged by the
-  gauge operator as unreliable. All were fixed, and tests now guard them.
+- **I reviewed the work and corrected it.** I read what was built, and sent back corrections where
+  it missed what I wanted.
+- **Every change went through review before push.** I made it a rule that each change pass Claude
+  Code's code-review and security-review agents before pushing. I read what those agents found
+  and how each finding was fixed. In week 2 they found about 30 issues, among them personal data
+  in recorded GovData responses, a harvest date mistaken for the data's change date, and readings
+  flagged by the gauge operator as unreliable. All were fixed, and tests now guard them.
+- **I challenged the decisions.** Where I disagreed with a design choice or a fix, we discussed
+  the trade-offs and agreed on the outcome together, instead of accepting the agent's first
+  answer.
 - **The workflow was ordinary engineering:** one GitHub issue, branch and pull request per item,
   CI required on `master`, and nothing merged without my approval.
 
-The agent was fast, but it was not always right: the reviews and tests caught its mistakes.
+The agent was fast, but it was not always right: my reviews, the review agents and the tests
+caught its mistakes.
 
 ## Roadmap
 
