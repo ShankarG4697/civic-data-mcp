@@ -1,0 +1,109 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api-production.data.gov.sg/v2/public/api/datasets?page=1
+  response:
+    body:
+      string: "{\"code\": 0, \"data\": {\"datasets\": [{\"datasetId\": \"d_000598f9f69718ffd6c77ae367a5d84f\",
+        \"createdAt\": \"2024-10-27T23:35:58+08:00\", \"name\": \"Primary Inputs By
+        Final Demand (Supply, Use and Input-Output Tables 2017)\", \"status\": \"active\",
+        \"isDeprecated\": false, \"description\": \"Source: SINGAPORE DEPARTMENT OF
+        STATISTICS\\r\\n\\r\\nSurvey period: Supply, Use and Input-Output Tables 2017\\r\\n\\r\\nFootnotes:
+        Each row shows how much primary inputs (includes imports, taxes on products,
+        and income components of value added) are required to meet final demand.\\r\\n\\r\\nAdapted
+        from: https://tablebuilder.singstat.gov.sg/table/CT/17287\", \"format\": \"CSV\",
+        \"lastUpdatedAt\": \"2026-03-25T00:00:00+08:00\", \"managedByAgencyName\":
+        \"Singapore Department of Statistics\"}, {\"datasetId\": \"d_0009bccbe4abc894e056a023f20ade30\",
+        \"createdAt\": \"2026-11-24T13:02:06+08:00\", \"name\": \"Top Sports And Exercises
+        By Race, Annual\", \"status\": \"active\", \"isDeprecated\": false, \"description\":
+        \"Source: SPORT SINGAPORE\\r\\n\\r\\nFootnotes: Based on results from the
+        National Sport & Exercise Participation Survey (NSPS).  Survey base: Singapore
+        residents aged 13 years and above.  Race: Shows the share of all survey respondents
+        within each racial group.  Top sports and exercise activities: Shows the percentage
+        of survey respondents within each racial group who participated in each sport
+        or exercise activity.  Activities are ranked by participation in 2025.  As
+        respondents could participate in more than one activity, percentages do not
+        add up to 100%.\\r\\n\\r\\nAdapted from: https://tablebuilder.singstat.gov.sg/table/TS/M920431\",
+        \"format\": \"CSV\", \"lastUpdatedAt\": \"2026-11-24T14:04:35+08:00\", \"managedByAgencyName\":
+        \"Singapore Department of Statistics\", \"coverageStart\": \"2018-01-01T08:00:00+08:00\",
+        \"coverageEnd\": \"2025-12-31T08:00:00+08:00\"}, {\"datasetId\": \"d_000d49cda016c13522d7d5be6a050f59\",
+        \"createdAt\": \"2026-03-17T12:24:16+08:00\", \"name\": \"Number of Retrenched
+        Employees - Quarterly\", \"status\": \"active\", \"isDeprecated\": false,
+        \"description\": \"Retrenchment refers to the termination of permanent employees
+        due to redundancy and early termination of term contract employees due to
+        redundancy.\\n\\nSource: Labour Market Survey, Manpower Research & Statistics
+        Department, MOM\\nBefore 2006, data pertain to private sector establishments
+        (each with at least 25 employees). From 2006 onwards, it also includes\\nthe
+        public sector.\", \"format\": \"CSV\", \"lastUpdatedAt\": \"2026-09-22T17:23:09+08:00\",
+        \"managedByAgencyName\": \"Ministry of Manpower\", \"coverageStart\": \"1998-01-01T08:00:00+08:00\",
+        \"coverageEnd\": \"2026-06-30T08:00:00+08:00\"}, {\"datasetId\": \"d_0014a7b5fa44981567b4c99c7a126630\",
+        \"createdAt\": \"2016-05-30T18:35:15+08:00\", \"name\": \"Number of CPF members
+        as at end of quarter\", \"status\": \"active\", \"isDeprecated\": false, \"description\":
+        \"A CPF member refers to a person who has a positive CPF balance in any of
+        his CPF accounts.\\r\\nFigures are rounded to the nearest ten thousands.\",
+        \"format\": \"CSV\", \"lastUpdatedAt\": \"2026-12-11T09:26:04+08:00\", \"managedByAgencyName\":
+        \"Central Provident Fund Board\", \"coverageStart\": \"2004-01-01T08:00:00+08:00\",
+        \"coverageEnd\": \"2026-09-30T23:59:59+08:00\"}, {\"datasetId\": \"d_00252dbf770d7bfd9df1e0a416a54fd7\",
+        \"createdAt\": \"2019-01-15T10:08:08+08:00\", \"name\": \"Intake, Enrolment
+        and Graduates of LASALLE and NAFA by Course: Degree\", \"status\": \"active\",
+        \"isDeprecated\": false, \"description\": \"(1) Figures for LASALLE College
+        of the Arts (LASALLE) and the Nanyang Academy of Fine Arts (NAFA) are for
+        full-time publicly-funded degree courses only.  \\n(2) Intake includes direct
+        entry to second and subsequent years.  \\n(3) Courses are classified according
+        to course content of the highest weighting.\", \"format\": \"CSV\", \"lastUpdatedAt\":
+        \"2026-11-17T15:39:35+08:00\", \"managedByAgencyName\": \"Ministry of Education\",
+        \"coverageStart\": \"2011-01-01T08:00:00+08:00\", \"coverageEnd\": \"2025-01-01T08:00:00+08:00\"},
+        {\"datasetId\": \"d_002c6f38e4fd59c08f343a76eb2c90bc\", \"createdAt\": \"2024-10-24T16:10:27+08:00\",
+        \"name\": \"People Requiring Interventions Against Neglected Tropical Diseases,
+        Annual\", \"status\": \"active\", \"isDeprecated\": false, \"description\":
+        \"Source: MINISTRY OF HEALTH\\r\\n\\r\\nFootnotes: Data are used for SDG 3.3.5
+        'Number of people requiring interventions against neglected tropical diseases'.
+        Please refer to the Sustainable Development Goals (SDG) Global Metadata (https://unstats.un.org/sdgs/metadata)
+        for more information on SDG 3.3.5.\\r\\n\\r\\nAdapted from: https://tablebuilder.singstat.gov.sg/table/TS/M870521\",
+        \"format\": \"CSV\", \"lastUpdatedAt\": \"2026-11-19T17:56:21+08:00\", \"managedByAgencyName\":
+        \"Singapore Department of Statistics\", \"coverageStart\": \"2010-01-01T08:00:00+08:00\",
+        \"coverageEnd\": \"2024-12-31T08:00:00+08:00\"}, {\"datasetId\": \"d_002ee7469e2b86728d07eea0a068e9b3\",
+        \"createdAt\": \"2024-10-24T17:13:20+08:00\", \"name\": \"Malay Resident Population
+        by Age Group, Dialect Group and Sex (Census of Population 2010)\", \"status\":
+        \"active\", \"isDeprecated\": false, \"description\": \"Source: SINGAPORE
+        DEPARTMENT OF STATISTICS\\r\\n\\r\\nSurvey period: Census of Population 2010\\r\\n\\r\\nAdapted
+        from: https://tablebuilder.singstat.gov.sg/table/CT/8533\", \"format\": \"CSV\",
+        \"lastUpdatedAt\": \"2026-11-19T16:14:03+08:00\", \"managedByAgencyName\":
+        \"Singapore Department of Statistics\"}, {\"datasetId\": \"d_002f0cb1e28fc63b78a08714ef77a06a\",
+        \"createdAt\": \"2024-10-22T16:18:11+08:00\", \"name\": \"Percentage Of A-Level
+        Students With At Least 3 H2 Passes And Pass In General Paper Or Knowledge
+        And Inquiry, Annual\", \"status\": \"active\", \"isDeprecated\": false, \"description\":
+        \"Source: MINISTRY OF EDUCATION\\r\\n\\r\\nAdapted from: https://tablebuilder.singstat.gov.sg/table/TS/M920231\",
+        \"format\": \"CSV\", \"lastUpdatedAt\": \"2026-11-19T18:02:42+08:00\", \"managedByAgencyName\":
+        \"Singapore Department of Statistics\", \"coverageStart\": \"2010-01-01T08:00:00+08:00\",
+        \"coverageEnd\": \"2024-12-31T08:00:00+08:00\"}, {\"datasetId\": \"d_0034746f51f894e005e846550bff78fa\",
+        \"createdAt\": \"2024-10-24T19:14:03+08:00\", \"name\": \"Resident Population
+        Aged 15 Years and Over by Planning Area and Highest Qualification Attained
+        (Census of Population 2010)\", \"status\": \"active\", \"isDeprecated\": false,
+        \"description\": \"Source: SINGAPORE DEPARTMENT OF STATISTICS\\r\\n\\r\\nSurvey
+        period: Census of Population 2010\\r\\n\\r\\nFootnotes: Notes: Planning areas
+        refer to areas demarcated in the Urban Redevelopment Authority's Master Plan
+        2008. Data exclude residents who were students.\\r\\n\\r\\nAdapted from: https://tablebuilder.singstat.gov.sg/table/CT/8629\",
+        \"format\": \"CSV\", \"lastUpdatedAt\": \"2026-11-19T16:22:15+08:00\", \"managedByAgencyName\":
+        \"Singapore Department of Statistics\"}, {\"datasetId\": \"d_00515e7c3a51c289ff488ff3f7528d1e\",
+        \"createdAt\": \"2022-09-22T10:20:19+08:00\", \"name\": \"Newspapers-Mid-day
+        Herald-1895 to 1898\", \"status\": \"active\", \"isDeprecated\": false, \"description\":
+        \"This dataset is a list of digitised newspaper articles published 70 years
+        ago or longer from the National Library, Singapore. \\n\\nThese materials
+        present a valuable resource on Singapore\u2019s history, art and culture,
+        digitised as part of an endeavour to preserve and provide better access to
+        resources located within the library to enable users to explore and discover
+        these resources.\\n\\nFor enquiries, please email redacted@example.invalid\",
+        \"format\": \"CSV\", \"lastUpdatedAt\": \"2024-06-06T14:20:03+08:00\", \"managedByAgencyName\":
+        \"National Library Board\", \"coverageStart\": \"2024-03-01T00:00:00+08:00\",
+        \"coverageEnd\": \"2025-03-01T00:00:00+08:00\"}], \"pages\": 563, \"rowCount\":
+        5623, \"totalRowCount\": 5623}, \"errorMsg\": \"\"}"
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

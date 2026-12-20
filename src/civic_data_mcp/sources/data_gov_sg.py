@@ -5,20 +5,25 @@ The guide documents only PM2.5; the weather endpoint shapes below were taken fro
 All endpoints used here answered without an API key (checked 2026-12-20).
 """
 
+import re
 from collections.abc import Mapping
 from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
-from pydantic import AwareDatetime, BaseModel, Field, ValidationError
+from pydantic import AliasChoices, AwareDatetime, BaseModel, Field, ValidationError
 
-from civic_data_mcp.models import Location, Reading
+from civic_data_mcp.models import Dataset, DatasetSummary, Licence, Location, Reading
 from civic_data_mcp.ratelimit import TokenBucket
 from civic_data_mcp.sources import UpstreamError, get_with_retry, parse
 
 BASE_URL = "https://api-open.data.gov.sg/v2/real-time/api"
 LICENCE = "Singapore Open Data Licence v1.0"
 LICENCE_URL = "https://data.gov.sg/open-data-licence"
+# The guide: "All data is available under the Singapore Open Data Licence"; no per-dataset field.
+LICENCES = [Licence(name=LICENCE, url=LICENCE_URL)]
+CATALOGUE_URL = "https://api-production.data.gov.sg/v2/public/api"
+DATASET_ID = re.compile(r"d_[0-9a-f]{32}")
 
 # measure name -> endpoint path
 WEATHER = {
@@ -130,18 +135,111 @@ class DataGovSg:
         return _weather_readings(data, measure)
 
     async def _get(self, path: str) -> Any:
-        """Return the envelope's `data`, or raise UpstreamError for any HTTP or API error."""
-        response = await get_with_retry(
-            self._http, f"{BASE_URL}/{path}", self._bucket, retries=self._retries
+        return await _get_data(self._http, BASE_URL, path, self._bucket, self._retries)
+
+
+async def _get_data(
+    http: httpx.AsyncClient,
+    base_url: str,
+    path: str,
+    bucket: TokenBucket,
+    retries: int,
+    params: Mapping[str, str] | None = None,
+) -> Any:
+    """Return the envelope's `data`, or raise UpstreamError for any HTTP or API error."""
+    response = await get_with_retry(
+        http, f"{base_url}/{path}", bucket, params=params, retries=retries
+    )
+    try:
+        body: _Envelope | None = _Envelope.model_validate_json(response.content)
+    except ValidationError:
+        body = None
+    if response.is_error or body is None or body.code != 0 or body.data is None:
+        detail = f"code {body.code}: {body.error_msg}" if body else "unexpected response body"
+        raise UpstreamError(f"data.gov.sg {path}: HTTP {response.status_code}, {detail}")
+    return body.data
+
+
+# Catalogue. The API lists datasets page by page and describes one dataset; it has no keyword
+# search (the website's search is not in the public API).
+class _CatalogueEntry(BaseModel):
+    dataset_id: str = Field(alias="datasetId")
+    name: str
+    description: str | None = None
+    format: str | None = None
+    last_updated_at: AwareDatetime | None = Field(default=None, alias="lastUpdatedAt")
+    managed_by: str | None = Field(
+        default=None, validation_alias=AliasChoices("managedBy", "managedByAgencyName")
+    )
+    is_deprecated: bool = Field(default=False, alias="isDeprecated")
+
+
+class _CataloguePage(BaseModel):
+    datasets: list[Any]  # entries validated one by one, see browse()
+
+
+class DataGovSgCatalogue:
+    id = "data.gov.sg"
+
+    def __init__(
+        self, http: httpx.AsyncClient, bucket: TokenBucket | None = None, retries: int = 3
+    ) -> None:
+        self._http = http
+        self._retries = retries
+        # No published limit for catalogue calls (the guide lists limits per API: realtime,
+        # datastore, downloads). Use the realtime API's keyless pace, in a bucket of its own.
+        self._bucket = bucket or TokenBucket(capacity=1, refill_per_second=0.4)
+
+    async def browse(self, page: int = 1) -> list[DatasetSummary]:
+        """One page (10 datasets) of the catalogue, in the API's order."""
+        if page < 1:
+            raise ValueError("page must be >= 1")
+        data = await _get_data(
+            self._http, CATALOGUE_URL, "datasets", self._bucket, self._retries, {"page": str(page)}
         )
-        try:
-            body: _Envelope | None = _Envelope.model_validate_json(response.content)
-        except ValidationError:
-            body = None
-        if response.is_error or body is None or body.code != 0 or body.data is None:
-            detail = f"code {body.code}: {body.error_msg}" if body else "unexpected response body"
-            raise UpstreamError(f"data.gov.sg {path}: HTTP {response.status_code}, {detail}")
-        return body.data
+        items = parse(_CataloguePage, data, "data.gov.sg datasets").datasets
+        summaries = []
+        for item in items:
+            try:
+                entry = _CatalogueEntry.model_validate(item)
+            except ValidationError:
+                continue  # one malformed entry must not lose the page
+            summaries.append(DatasetSummary(**_dataset_fields(entry)))
+        if items and not summaries:
+            raise UpstreamError(
+                "data.gov.sg datasets: unexpected response shape (no valid entries)"
+            )
+        return summaries
+
+    async def describe(self, dataset_id: str) -> Dataset:
+        if not DATASET_ID.fullmatch(dataset_id):
+            raise ValueError(f"not a data.gov.sg dataset id: {dataset_id!r}")
+        data = await _get_data(
+            self._http,
+            CATALOGUE_URL,
+            f"datasets/{dataset_id}/metadata",
+            self._bucket,
+            self._retries,
+        )
+        entry = parse(_CatalogueEntry, data, f"data.gov.sg dataset {dataset_id}")
+        return Dataset(
+            **_dataset_fields(entry),
+            description=entry.description,
+            formats=[entry.format] if entry.format else [],
+        )
+
+
+def _dataset_fields(entry: _CatalogueEntry) -> dict[str, Any]:
+    return {
+        "source": DataGovSgCatalogue.id,
+        "id": entry.dataset_id,
+        "title": entry.name,
+        "publisher": entry.managed_by,
+        "updated_at": entry.last_updated_at,
+        "licences": LICENCES,
+        "url": f"https://data.gov.sg/datasets/{entry.dataset_id}/view",
+        "deprecated": entry.is_deprecated,
+    }
 
 
 def _location(loc: _Location | None) -> Location | None:
