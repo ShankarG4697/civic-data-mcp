@@ -14,7 +14,7 @@ from typing import Any, Protocol
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from civic_data_mcp.models import Reading
+from civic_data_mcp.models import Dataset, Reading
 from civic_data_mcp.ratelimit import TokenBucket
 
 USER_AGENT = "civic-data-mcp (+https://github.com/ShankarG4697/civic-data-mcp)"
@@ -45,6 +45,14 @@ def parse[M: BaseModel](model: type[M], data: Any, what: str) -> M:
         raise UpstreamError(
             f"{what}: unexpected response shape ({exc.error_count()} errors)"
         ) from exc
+
+
+class Catalogue(Protocol):
+    id: str  # catalogue id used in tool output, e.g. "govdata"
+
+    async def describe(self, dataset_id: str) -> Dataset:
+        """Return one dataset's metadata, including its licences."""
+        ...
 
 
 def make_client() -> httpx.AsyncClient:

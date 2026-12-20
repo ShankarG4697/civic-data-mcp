@@ -76,9 +76,12 @@ MCP client ──stdio──> server.py ──> tools.py (read-only tools)
 | `models.py` | Common model: station, location, measure, unit, value, UTC time, source, licence, plus age and stale checks. |
 | `cache.py` | In-memory cache. TTL is each source's update interval; reports age and a stale flag, and serves stale data when upstream fails. |
 | `ratelimit.py` | Async token bucket; each adapter owns one, sized to its API's published limit. |
+| `sources/govdata.py`, `DataGovSgCatalogue` | Dataset catalogues: search or browse, describe, licence per dataset. |
 | `tools.py` | MCP tools, all annotated read-only. |
 
 Tests replay recorded API responses (`tests/cassettes/`), so CI never calls a live API.
+Recording strips request headers and response headers except `content-type`, and redacts
+personal data (contact names, phone numbers, addresses, e-mails); a test checks every cassette.
 Re-record with `uv run pytest --record-mode=rewrite`.
 
 Adding a country means adding one adapter module. Nothing else changes.
@@ -92,6 +95,8 @@ Adding a country means adding one adapter module. Nothing else changes.
 - [x] Germany adapter: PEGELONLINE current water levels
 - [x] Retries with backoff (429, 5xx, timeouts), honouring Retry-After
 - [x] Cache with freshness reporting (age, stale flag, stale fallback)
+- [x] Catalogue: GovData search and describe; data.gov.sg browse and describe; licence per dataset
+- [ ] data.gov.sg catalogue keyword search (no public API for it)
 - [ ] Tools: find stations near a location, latest readings, data freshness
 - [ ] Netherlands source
 - [ ] Publish to PyPI

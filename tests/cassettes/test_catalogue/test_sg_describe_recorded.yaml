@@ -1,0 +1,57 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api-production.data.gov.sg/v2/public/api/datasets/d_000598f9f69718ffd6c77ae367a5d84f/metadata
+  response:
+    body:
+      string: '{"code": 0, "data": {"datasetId": "d_000598f9f69718ffd6c77ae367a5d84f",
+        "createdAt": "2024-10-27T23:35:58+08:00", "name": "Primary Inputs By Final
+        Demand (Supply, Use and Input-Output Tables 2017)", "collectionIds": [], "description":
+        "Source: SINGAPORE DEPARTMENT OF STATISTICS\r\n\r\nSurvey period: Supply,
+        Use and Input-Output Tables 2017\r\n\r\nFootnotes: Each row shows how much
+        primary inputs (includes imports, taxes on products, and income components
+        of value added) are required to meet final demand.\r\n\r\nAdapted from: https://tablebuilder.singstat.gov.sg/table/CT/17287",
+        "format": "CSV", "lastUpdatedAt": "2026-03-25T00:00:00+08:00", "managedBy":
+        "Singapore Department of Statistics", "isDeprecated": false, "contactEmails":
+        "redacted", "datasetSize": 1009, "columnMetadata": {"order": ["c_8yqsd49ayeuzgvg9rh4w029ix",
+        "c_e5lcy5n44gppcvxj547on9ocm", "c_g192hpyqwcusz51j4ynxre6a", "c_3qi897tgwjwjchg2zo8n9goye",
+        "c_15220wtbztnzditlceo1xfmom", "c_5zzyozor2h7z8hupz4x2wuz23", "c_63pa7uci093a10ju7xwfcrecg"],
+        "map": {"c_8yqsd49ayeuzgvg9rh4w029ix": "MillionDollars", "c_e5lcy5n44gppcvxj547on9ocm":
+        "PrimaryInputsbyFinalDemand_HouseholdandNPISHsfinalconsumptionexpenditure",
+        "c_g192hpyqwcusz51j4ynxre6a": "PrimaryInputsbyFinalDemand_Governmentfinalconsumptionexpenditure",
+        "c_3qi897tgwjwjchg2zo8n9goye": "PrimaryInputsbyFinalDemand_Grossfixedcapitalformation",
+        "c_15220wtbztnzditlceo1xfmom": "PrimaryInputsbyFinalDemand_Changesininventories",
+        "c_5zzyozor2h7z8hupz4x2wuz23": "PrimaryInputsbyFinalDemand_Exportsofgoodsandservices",
+        "c_63pa7uci093a10ju7xwfcrecg": "PrimaryInputsbyFinalDemand_Total"}, "metaMapping":
+        {"c_8yqsd49ayeuzgvg9rh4w029ix": {"unitOfMeasure": "Million Dollars", "name":
+        "MillionDollars", "columnTitle": "Million Dollars", "dataType": "Text", "index":
+        "0", "isCategorical": false}, "c_e5lcy5n44gppcvxj547on9ocm": {"unitOfMeasure":
+        "Million Dollars", "name": "PrimaryInputsbyFinalDemand_HouseholdandNPISHsfinalconsumptionexpenditure",
+        "columnTitle": "(Primary Inputs by Final Demand) Household and NPISHs final
+        consumption expenditure", "dataType": "Numeric", "index": "1", "isCategorical":
+        false}, "c_g192hpyqwcusz51j4ynxre6a": {"unitOfMeasure": "Million Dollars",
+        "name": "PrimaryInputsbyFinalDemand_Governmentfinalconsumptionexpenditure",
+        "columnTitle": "(Primary Inputs by Final Demand) Government final consumption
+        expenditure", "dataType": "Numeric", "index": "2", "isCategorical": false},
+        "c_3qi897tgwjwjchg2zo8n9goye": {"unitOfMeasure": "Million Dollars", "name":
+        "PrimaryInputsbyFinalDemand_Grossfixedcapitalformation", "columnTitle": "(Primary
+        Inputs by Final Demand) Gross fixed capital formation", "dataType": "Numeric",
+        "index": "3", "isCategorical": false}, "c_15220wtbztnzditlceo1xfmom": {"unitOfMeasure":
+        "Million Dollars", "name": "PrimaryInputsbyFinalDemand_Changesininventories",
+        "columnTitle": "(Primary Inputs by Final Demand) Changes in inventories",
+        "dataType": "Numeric", "index": "4", "isCategorical": false}, "c_5zzyozor2h7z8hupz4x2wuz23":
+        {"unitOfMeasure": "Million Dollars", "name": "PrimaryInputsbyFinalDemand_Exportsofgoodsandservices",
+        "columnTitle": "(Primary Inputs by Final Demand) Exports of goods & services",
+        "dataType": "Numeric", "index": "5", "isCategorical": false}, "c_63pa7uci093a10ju7xwfcrecg":
+        {"unitOfMeasure": "Million Dollars", "name": "PrimaryInputsbyFinalDemand_Total",
+        "columnTitle": "(Primary Inputs by Final Demand) Total", "dataType": "Numeric",
+        "index": "6", "isCategorical": false}}}}, "errorMsg": ""}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
