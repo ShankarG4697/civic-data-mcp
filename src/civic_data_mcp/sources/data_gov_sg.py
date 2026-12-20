@@ -111,6 +111,8 @@ class DataGovSg:
     country = "SG"
     measures = frozenset(WEATHER) | {PM25}
     update_intervals: Mapping[str, timedelta] = UPDATE_INTERVALS
+    licence = LICENCE
+    licence_url = LICENCE_URL
     notice: str | None = None
 
     def __init__(

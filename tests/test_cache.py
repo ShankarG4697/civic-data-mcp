@@ -69,6 +69,8 @@ class FakeSource:
     measures = frozenset({"m"})
     update_intervals: Mapping[str, timedelta] = {"m": timedelta(minutes=1)}
     notice: str | None = None
+    licence = "L"
+    licence_url = "https://example.org/l"
 
     def __init__(self, clock: FakeClock) -> None:
         self.clock = clock
