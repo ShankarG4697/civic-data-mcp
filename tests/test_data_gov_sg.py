@@ -101,3 +101,53 @@ async def test_keeps_latest_snapshot_and_skips_null_values() -> None:
 async def test_unknown_measure_raises() -> None:
     with pytest.raises(ValueError, match="unknown measure"):
         await offline(lambda req: httpx.Response(500)).fetch("snowfall")
+
+
+@pytest.mark.vcr
+@pytest.mark.parametrize(
+    ("measure", "unit", "low", "high"),
+    [
+        pytest.param("relative_humidity", "%", 0, 100, id="relative_humidity"),
+        pytest.param("wind_speed", "kn", 0, 100, id="wind_speed"),
+        pytest.param("wind_direction", "°", 0, 360, id="wind_direction"),
+    ],
+)
+async def test_more_weather_measures_recorded(
+    measure: str, unit: str, low: float, high: float
+) -> None:
+    async with make_client() as http:
+        readings = await DataGovSg(http).fetch(measure)
+
+    assert len(readings) > 10
+    for r in readings:
+        assert r.measure == measure and r.unit == unit and r.station_name and r.location
+        assert low <= r.value <= high
+
+
+@pytest.mark.vcr
+async def test_pm25_recorded() -> None:
+    async with make_client() as http:
+        readings = await DataGovSg(http).fetch("pm25")
+
+    by_region = {r.station_id: r for r in readings}
+    assert {"north", "south", "east", "west", "central"} <= by_region.keys()
+    for r in readings:
+        assert r.unit == "µg/m³" and r.value >= 0 and r.observed_at.tzinfo == UTC
+    assert by_region["north"].location is not None
+
+
+async def test_pm25_region_without_metadata_has_no_location() -> None:
+    payload = {
+        "code": 0,
+        "data": {
+            "regionMetadata": [],
+            "items": [
+                {
+                    "timestamp": "2026-12-20T15:00:00+08:00",
+                    "readings": {"pm25_one_hourly": {"national": 5}},
+                }
+            ],
+        },
+    }
+    [r] = await offline(lambda req: httpx.Response(200, json=payload)).fetch("pm25")
+    assert (r.station_id, r.location, r.value) == ("national", None, 5)

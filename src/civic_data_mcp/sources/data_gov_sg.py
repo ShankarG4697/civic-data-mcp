@@ -2,6 +2,7 @@
 
 Docs: https://guide.data.gov.sg/developer-guide/real-time-apis
 The guide documents only PM2.5; the weather endpoint shapes below were taken from live calls.
+All endpoints used here answered without an API key (checked 2026-12-20).
 """
 
 from datetime import datetime
@@ -22,10 +23,15 @@ LICENCE_URL = "https://data.gov.sg/open-data-licence"
 WEATHER = {
     "air_temperature": "air-temperature",
     "rainfall_5min": "rainfall",  # 5-minute total
+    "relative_humidity": "relative-humidity",
+    "wind_speed": "wind-speed",  # 10-minute average, the usual convention
+    "wind_direction": "wind-direction",
 }
+PM25 = "pm25"
+PM25_UNIT = "µg/m³"  # not in the response; stated in the guide
 
 # upstream unit -> unit used in `Reading`
-UNITS = {"deg C": "°C", "mm": "mm"}
+UNITS = {"deg C": "°C", "mm": "mm", "percentage": "%", "knots": "kn", "degrees": "°"}
 
 
 # Wire format. Only the fields we use; extra fields are ignored.
@@ -56,6 +62,26 @@ class _WeatherData(BaseModel):
     reading_unit: str = Field(alias="readingUnit")
 
 
+class _Region(BaseModel):
+    name: str
+    label_location: _Location = Field(alias="labelLocation")
+
+
+class _PM25Readings(BaseModel):
+    # region -> value. The guide also lists "national"; live responses have only the 5 regions.
+    pm25_one_hourly: dict[str, float | None]
+
+
+class _PM25Item(BaseModel):
+    timestamp: AwareDatetime
+    readings: _PM25Readings
+
+
+class _PM25Data(BaseModel):
+    region_metadata: list[_Region] = Field(alias="regionMetadata")
+    items: list[_PM25Item]
+
+
 class _Envelope(BaseModel):
     # Checked before `data` is validated, so an error response never fails on its data shape.
     code: int
@@ -66,7 +92,7 @@ class _Envelope(BaseModel):
 class DataGovSg:
     id = "data.gov.sg"
     country = "SG"
-    measures = frozenset(WEATHER)
+    measures = frozenset(WEATHER) | {PM25}
 
     def __init__(self, http: httpx.AsyncClient, bucket: TokenBucket | None = None) -> None:
         self._http = http
@@ -76,6 +102,8 @@ class DataGovSg:
         self._bucket = bucket or TokenBucket(capacity=1, refill_per_second=0.4)
 
     async def fetch(self, measure: str) -> list[Reading]:
+        if measure == PM25:
+            return _pm25_readings(_PM25Data.model_validate(await self._get(PM25)))
         path = WEATHER.get(measure)
         if path is None:
             raise ValueError(
@@ -117,6 +145,20 @@ def _weather_readings(data: _WeatherData, measure: str) -> list[Reading]:
                 _reading(measure, unit, v.station_id, name, loc, v.value, snap.timestamp)
             )
     return readings
+
+
+def _pm25_readings(data: _PM25Data) -> list[Reading]:
+    if not data.items:
+        return []
+    item = max(data.items, key=lambda i: i.timestamp)  # latest only
+    regions = {r.name: r.label_location for r in data.region_metadata}
+    return [
+        _reading(
+            PM25, PM25_UNIT, region, region, _location(regions.get(region)), value, item.timestamp
+        )
+        for region, value in item.readings.pm25_one_hourly.items()
+        if value is not None
+    ]
 
 
 def _reading(
