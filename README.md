@@ -13,8 +13,8 @@ Sources:
 
 All sources are public and need no API keys. The server never writes to any upstream system.
 
-> Status: week 2. Singapore and Germany adapters fetch live data; MCP tools arrive in week 3.
-> The only tool today is `list_sources`, a placeholder.
+> Status: week 3. Tools: `list_sources`, `list_stations`, `get_latest`, `search_datasets`,
+> `describe_dataset`, all read-only.
 
 ## Quickstart
 
@@ -30,21 +30,36 @@ uv run civic-data-mcp          # serves MCP over stdio
 Try it in [MCP Inspector](https://github.com/modelcontextprotocol/inspector) (needs Node.js):
 
 ```sh
-npx @modelcontextprotocol/inspector uv run civic-data-mcp
+npx @modelcontextprotocol/inspector uv run civic-data-mcp            # web UI
+npx @modelcontextprotocol/inspector --cli uv run civic-data-mcp --method tools/list
+npx @modelcontextprotocol/inspector --cli uv run civic-data-mcp --method tools/call \
+  --tool-name get_latest --tool-arg country=DE --tool-arg measure=water_level \
+  --tool-arg name_contains=KÖLN
 ```
 
-Add it to an MCP client such as Claude Desktop:
+### Claude Desktop
+
+Open Claude Desktop's config file (Settings, Developer, Edit Config):
+
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+Add this entry, then restart Claude Desktop:
 
 ```json
 {
   "mcpServers": {
     "civic-data": {
       "command": "uv",
-      "args": ["--directory", "/path/to/civic-data-mcp", "run", "civic-data-mcp"]
+      "args": ["--directory", "/absolute/path/to/civic-data-mcp", "run", "civic-data-mcp"]
     }
   }
 }
 ```
+
+Replace `/absolute/path/to/civic-data-mcp` with the folder you cloned. If the file already has
+an `mcpServers` object, add `"civic-data"` inside it. If Claude Desktop reports that `uv` is not
+found, set `"command"` to the full path that `which uv` (macOS) or `where uv` (Windows) prints.
 
 ## Development
 
