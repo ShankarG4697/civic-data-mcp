@@ -8,10 +8,11 @@ import asyncio
 import email.utils
 import random
 from collections.abc import Awaitable, Callable, Mapping
-from datetime import UTC, datetime
-from typing import Protocol
+from datetime import UTC, datetime, timedelta
+from typing import Any, Protocol
 
 import httpx
+from pydantic import BaseModel, ValidationError
 
 from civic_data_mcp.models import Reading
 from civic_data_mcp.ratelimit import TokenBucket
@@ -27,10 +28,22 @@ class Source(Protocol):
     id: str  # stable id used in tool output, e.g. "data.gov.sg"
     country: str  # ISO 3166-1 alpha-2
     measures: frozenset[str]  # measure names `fetch` accepts
+    update_intervals: Mapping[str, timedelta]  # how often upstream refreshes each measure
 
     async def fetch(self, measure: str) -> list[Reading]:
         """Return the latest readings for one measure."""
         ...
+
+
+def parse[M: BaseModel](model: type[M], data: Any, what: str) -> M:
+    """Validate an upstream payload. A shape we don't understand is an UpstreamError, so callers
+    (and the cache's stale fallback) handle it like any other upstream failure."""
+    try:
+        return model.model_validate(data)
+    except ValidationError as exc:
+        raise UpstreamError(
+            f"{what}: unexpected response shape ({exc.error_count()} errors)"
+        ) from exc
 
 
 def make_client() -> httpx.AsyncClient:

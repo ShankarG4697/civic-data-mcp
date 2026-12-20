@@ -61,7 +61,7 @@ CI runs the same checks on every push and pull request.
 ```
 MCP client ──stdio──> server.py ──> tools.py (read-only tools)
                                       │
-                                      ├── cache.py      TTL cache, records fetched_at
+                                      ├── cache.py      TTL cache: age, stale flag
                                       │
                                       └── sources/<api>.py ──httpx──> upstream API
                                               │  rate limited by its own ratelimit.TokenBucket
@@ -74,7 +74,7 @@ MCP client ──stdio──> server.py ──> tools.py (read-only tools)
 | --- | --- |
 | `sources/` | One adapter per upstream API, behind the `Source` protocol. Fetches, validates and normalises to `Reading`. |
 | `models.py` | Common model: station, location, measure, unit, value, UTC time, source, licence, plus age and stale checks. |
-| `cache.py` | In-memory TTL cache so repeated tool calls do not hit upstream APIs. |
+| `cache.py` | In-memory cache. TTL is each source's update interval; reports age and a stale flag, and serves stale data when upstream fails. |
 | `ratelimit.py` | Async token bucket; each adapter owns one, sized to its API's published limit. |
 | `tools.py` | MCP tools, all annotated read-only. |
 
