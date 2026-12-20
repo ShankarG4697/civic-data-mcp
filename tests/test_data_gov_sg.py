@@ -17,6 +17,7 @@ def offline(handler: Any) -> DataGovSg:
 def test_satisfies_source_protocol() -> None:
     source: Source = DataGovSg(make_client())  # checked by mypy
     assert {"air_temperature", "rainfall_5min"} <= source.measures
+    assert source.update_intervals.keys() == source.measures
 
 
 @pytest.mark.vcr
@@ -97,6 +98,12 @@ async def test_keeps_latest_snapshot_and_skips_null_values() -> None:
     }
     readings = await offline(lambda req: httpx.Response(200, json=payload)).fetch("rainfall_5min")
     assert [(r.station_id, r.value, r.observed_at.minute) for r in readings] == [("A", 2, 0)]
+
+
+async def test_unexpected_data_shape_raises_upstream_error() -> None:
+    payload = {"code": 0, "data": {"stations": "nope"}}
+    with pytest.raises(UpstreamError, match="unexpected response shape"):
+        await offline(lambda req: httpx.Response(200, json=payload)).fetch("air_temperature")
 
 
 async def test_unknown_measure_raises() -> None:

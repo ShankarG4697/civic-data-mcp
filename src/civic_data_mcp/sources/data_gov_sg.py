@@ -5,7 +5,8 @@ The guide documents only PM2.5; the weather endpoint shapes below were taken fro
 All endpoints used here answered without an API key (checked 2026-12-20).
 """
 
-from datetime import datetime
+from collections.abc import Mapping
+from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
@@ -13,7 +14,7 @@ from pydantic import AwareDatetime, BaseModel, Field, ValidationError
 
 from civic_data_mcp.models import Location, Reading
 from civic_data_mcp.ratelimit import TokenBucket
-from civic_data_mcp.sources import UpstreamError, get_with_retry
+from civic_data_mcp.sources import UpstreamError, get_with_retry, parse
 
 BASE_URL = "https://api-open.data.gov.sg/v2/real-time/api"
 LICENCE = "Singapore Open Data Licence v1.0"
@@ -29,6 +30,17 @@ WEATHER = {
 }
 PM25 = "pm25"
 PM25_UNIT = "µg/m³"  # not in the response; stated in the guide
+
+# How often upstream publishes a new value; the cache TTL. Weather updates every minute
+# (rainfall totals every 5), PM2.5 hourly.
+UPDATE_INTERVALS = {
+    "air_temperature": timedelta(minutes=1),
+    "rainfall_5min": timedelta(minutes=5),
+    "relative_humidity": timedelta(minutes=1),
+    "wind_speed": timedelta(minutes=1),
+    "wind_direction": timedelta(minutes=1),
+    PM25: timedelta(hours=1),
+}
 
 # upstream unit -> unit used in `Reading`
 UNITS = {"deg C": "°C", "mm": "mm", "percentage": "%", "knots": "kn", "degrees": "°"}
@@ -93,6 +105,7 @@ class DataGovSg:
     id = "data.gov.sg"
     country = "SG"
     measures = frozenset(WEATHER) | {PM25}
+    update_intervals: Mapping[str, timedelta] = UPDATE_INTERVALS
 
     def __init__(
         self, http: httpx.AsyncClient, bucket: TokenBucket | None = None, retries: int = 3
@@ -106,13 +119,14 @@ class DataGovSg:
 
     async def fetch(self, measure: str) -> list[Reading]:
         if measure == PM25:
-            return _pm25_readings(_PM25Data.model_validate(await self._get(PM25)))
+            return _pm25_readings(parse(_PM25Data, await self._get(PM25), "data.gov.sg pm25"))
         path = WEATHER.get(measure)
         if path is None:
             raise ValueError(
                 f"unknown measure {measure!r}, expected one of {sorted(self.measures)}"
             )
-        return _weather_readings(_WeatherData.model_validate(await self._get(path)), measure)
+        data = parse(_WeatherData, await self._get(path), f"data.gov.sg {path}")
+        return _weather_readings(data, measure)
 
     async def _get(self, path: str) -> Any:
         """Return the envelope's `data`, or raise UpstreamError for any HTTP or API error."""
