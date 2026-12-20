@@ -1,7 +1,142 @@
-"""Singapore, data.gov.sg real-time APIs (weather, air quality). No API key needed.
+"""Singapore, data.gov.sg real-time APIs. No API key needed.
 
 Docs: https://guide.data.gov.sg/developer-guide/real-time-apis
-Adapter arrives in week 2.
+The guide documents only PM2.5; the weather endpoint shapes below were taken from live calls.
 """
 
+from datetime import datetime
+from typing import Any
+
+import httpx
+from pydantic import AwareDatetime, BaseModel, Field, ValidationError
+
+from civic_data_mcp.models import Location, Reading
+from civic_data_mcp.ratelimit import TokenBucket
+from civic_data_mcp.sources import UpstreamError
+
 BASE_URL = "https://api-open.data.gov.sg/v2/real-time/api"
+LICENCE = "Singapore Open Data Licence v1.0"
+LICENCE_URL = "https://data.gov.sg/open-data-licence"
+
+# measure name -> endpoint path
+WEATHER = {
+    "air_temperature": "air-temperature",
+    "rainfall_5min": "rainfall",  # 5-minute total
+}
+
+# upstream unit -> unit used in `Reading`
+UNITS = {"deg C": "°C", "mm": "mm"}
+
+
+# Wire format. Only the fields we use; extra fields are ignored.
+class _Location(BaseModel):
+    latitude: float
+    longitude: float
+
+
+class _Station(BaseModel):
+    id: str
+    name: str
+    location: _Location
+
+
+class _Value(BaseModel):
+    station_id: str = Field(alias="stationId")
+    value: float | None  # null when a station has no reading; skipped
+
+
+class _Snapshot(BaseModel):
+    timestamp: AwareDatetime
+    data: list[_Value]
+
+
+class _WeatherData(BaseModel):
+    stations: list[_Station]
+    readings: list[_Snapshot]
+    reading_unit: str = Field(alias="readingUnit")
+
+
+class _Envelope(BaseModel):
+    # Checked before `data` is validated, so an error response never fails on its data shape.
+    code: int
+    error_msg: str | None = Field(default=None, alias="errorMsg")
+    data: Any = None
+
+
+class DataGovSg:
+    id = "data.gov.sg"
+    country = "SG"
+    measures = frozenset(WEATHER)
+
+    def __init__(self, http: httpx.AsyncClient, bucket: TokenBucket | None = None) -> None:
+        self._http = http
+        # Upstream allows 6 keyless calls per fixed 10 s window. A bucket allows
+        # capacity + rate * 10 calls in any 10 s: 1 + 0.4 * 10 = 5, one call of margin for
+        # network latency. The bucket is per instance, so share one instance per process.
+        self._bucket = bucket or TokenBucket(capacity=1, refill_per_second=0.4)
+
+    async def fetch(self, measure: str) -> list[Reading]:
+        path = WEATHER.get(measure)
+        if path is None:
+            raise ValueError(
+                f"unknown measure {measure!r}, expected one of {sorted(self.measures)}"
+            )
+        return _weather_readings(_WeatherData.model_validate(await self._get(path)), measure)
+
+    async def _get(self, path: str) -> Any:
+        """Return the envelope's `data`, or raise UpstreamError for any HTTP or API error."""
+        await self._bucket.acquire()
+        response = await self._http.get(f"{BASE_URL}/{path}")
+        try:
+            body: _Envelope | None = _Envelope.model_validate_json(response.content)
+        except ValidationError:
+            body = None
+        if response.is_error or body is None or body.code != 0 or body.data is None:
+            detail = f"code {body.code}: {body.error_msg}" if body else "unexpected response body"
+            raise UpstreamError(f"data.gov.sg {path}: HTTP {response.status_code}, {detail}")
+        return body.data
+
+
+def _location(loc: _Location | None) -> Location | None:
+    return Location(latitude=loc.latitude, longitude=loc.longitude) if loc else None
+
+
+def _weather_readings(data: _WeatherData, measure: str) -> list[Reading]:
+    if not data.readings:
+        return []
+    snap = max(data.readings, key=lambda s: s.timestamp)  # latest only
+    stations = {s.id: s for s in data.stations}
+    unit = UNITS.get(data.reading_unit, data.reading_unit)
+    readings = []
+    for v in snap.data:
+        station = stations.get(v.station_id)
+        if v.value is not None:
+            name = station.name if station else None
+            loc = _location(station.location if station else None)
+            readings.append(
+                _reading(measure, unit, v.station_id, name, loc, v.value, snap.timestamp)
+            )
+    return readings
+
+
+def _reading(
+    measure: str,
+    unit: str,
+    station_id: str,
+    station_name: str | None,
+    location: Location | None,
+    value: float,
+    observed_at: datetime,
+) -> Reading:
+    return Reading(
+        source=DataGovSg.id,
+        licence=LICENCE,
+        licence_url=LICENCE_URL,
+        station_id=station_id,
+        station_name=station_name,
+        location=location,
+        measure=measure,
+        unit=unit,
+        value=value,
+        observed_at=observed_at,
+    )

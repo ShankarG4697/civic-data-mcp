@@ -61,24 +61,26 @@ CI runs the same checks on every push and pull request.
 MCP client ──stdio──> server.py ──> tools.py (read-only tools)
                                       │
                                       ├── cache.py      TTL cache, records fetched_at
-                                      ├── ratelimit.py  min interval per upstream API
                                       │
                                       └── sources/<api>.py ──httpx──> upstream API
-                                              │  raw JSON
+                                              │  rate limited by its own ratelimit.TokenBucket
+                                              │  raw JSON validated, then normalised
                                               v
-                                          normalise.py ──> models.Observation
+                                          models.Reading
 ```
 
 | Module | Role |
 | --- | --- |
-| `sources/` | One adapter per upstream API. Fetches raw payloads only. Implements the `Source` protocol. |
-| `normalise.py` | Maps each source's raw payload to `Observation`. |
-| `models.py` | Common model: station, parameter, value, unit, `observed_at`, `fetched_at`. |
+| `sources/` | One adapter per upstream API, behind the `Source` protocol. Fetches, validates and normalises to `Reading`. |
+| `models.py` | Common model: station, location, measure, unit, value, UTC time, source, licence, plus age and stale checks. |
 | `cache.py` | In-memory TTL cache so repeated tool calls do not hit upstream APIs. |
-| `ratelimit.py` | Spaces out calls to each upstream API. |
+| `ratelimit.py` | Async token bucket; each adapter owns one, sized to its API's published limit. |
 | `tools.py` | MCP tools, all annotated read-only. |
 
-Adding a country means adding one adapter module and its normaliser. Nothing else changes.
+Tests replay recorded API responses (`tests/cassettes/`), so CI never calls a live API.
+Re-record with `uv run pytest --record-mode=rewrite`.
+
+Adding a country means adding one adapter module. Nothing else changes.
 
 ## Roadmap
 
