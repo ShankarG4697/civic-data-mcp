@@ -68,6 +68,7 @@ class FakeSource:
     country = "XX"
     measures = frozenset({"m"})
     update_intervals: Mapping[str, timedelta] = {"m": timedelta(minutes=1)}
+    notice: str | None = None
 
     def __init__(self, clock: FakeClock) -> None:
         self.clock = clock

@@ -1,0 +1,356 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://pegelonline.wsv.de/webservices/rest-api/v2/stations.json?includeTimeseries=true&includeCurrentMeasurement=true&timeseries=W&waters=MOSEL
+  response:
+    body:
+      string: "[\n  {\n    \"uuid\": \"9dbcac54-db55-4d24-88b2-74a0d75a68c4\",\n    \"number\":
+        \"26900900\",\n    \"shortname\": \"Koblenz UP\",\n    \"longname\": \"KOBLENZ
+        UP\",\n    \"km\": 1.9,\n    \"agency\": \"STANDORT KOBLENZ\",\n    \"longitude\":
+        7.583152,\n    \"latitude\": 50.366832,\n    \"voiceServiceNumber\": \"+49
+        228 286527 341\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\":
+        \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-03T06:30:00+01:00\",\n          \"value\":
+        89.0,\n          \"stateMnwMhw\": \"commented\",\n          \"stateNswHsw\":
+        \"commented\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 58.025,\n          \"validFrom\": \"2019-11-01\"\n
+        \       },\n        \"comment\": {\n          \"shortDescription\": \"Wartungsarbeiten.
+        Wasserst\xE4nde unplausibel\",\n          \"longDescription\": \"Wartungsarbeiten.
+        Wasserst\xE4nde unplausibel\"\n        }\n      }\n    ]\n  },\n  {\n    \"uuid\":
+        \"3f64ff08-ca37-4567-ba64-a387a9358d0c\",\n    \"number\": \"26900880\",\n
+        \   \"shortname\": \"Koblenz OP\",\n    \"longname\": \"KOBLENZ OP\",\n    \"km\":
+        2.111,\n    \"agency\": \"STANDORT KOBLENZ\",\n    \"longitude\": 7.580740,\n
+        \   \"latitude\": 50.367912,\n    \"voiceServiceNumber\": \"+49 228 286527
+        342\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\":
+        \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        202.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 63.075,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"dc1bb420-ec60-4bc3-bce2-b3869a2513df\",\n
+        \   \"number\": \"26900700\",\n    \"shortname\": \"Lehmen UP\",\n    \"longname\":
+        \"LEHMEN UP\",\n    \"km\": 20.37,\n    \"agency\": \"STANDORT KOBLENZ\",\n
+        \   \"longitude\": 7.457696,\n    \"latitude\": 50.278471,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 343\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        247.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 63.081,\n          \"validFrom\": \"2018-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"d0abe01a-f5e4-4d04-9518-d1c75fcd1706\",\n
+        \   \"number\": \"26900680\",\n    \"shortname\": \"Lehmen OP\",\n    \"longname\":
+        \"LEHMEN OP\",\n    \"km\": 21.04,\n    \"agency\": \"STANDORT KOBLENZ\",\n
+        \   \"longitude\": 7.457041,\n    \"latitude\": 50.273211,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 344\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        965.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 63.081,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"edc67ca3-b597-402a-9037-ff39ee816452\",\n
+        \   \"number\": \"26900500\",\n    \"shortname\": \"M\xFCden UP\",\n    \"longname\":
+        \"M\xDCDEN UP\",\n    \"km\": 36.8,\n    \"agency\": \"STANDORT KOBLENZ\",\n
+        \   \"longitude\": 7.336870,\n    \"latitude\": 50.182423,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 346\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        265.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 70.516,\n          \"validFrom\": \"2018-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"a5c880a3-c4cb-41c6-a8be-ca9c3f23a295\",\n
+        \   \"number\": \"26900480\",\n    \"shortname\": \"M\xFCden OP\",\n    \"longname\":
+        \"M\xDCDEN OP\",\n    \"km\": 37.47,\n    \"agency\": \"STANDORT KOBLENZ\",\n
+        \   \"longitude\": 7.327187,\n    \"latitude\": 50.184151,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 347\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        867.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 70.516,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"768df4e9-ed5a-4141-901b-e25ac404d559\",\n
+        \   \"number\": \"26900400\",\n    \"shortname\": \"Cochem\",\n    \"longname\":
+        \"COCHEM\",\n    \"km\": 51.6,\n    \"agency\": \"STANDORT KOBLENZ\",\n    \"longitude\":
+        7.167666,\n    \"latitude\": 50.144515,\n    \"voiceServiceNumber\": \"+49
+        228 286527 348\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\":
+        \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        243.0,\n          \"stateMnwMhw\": \"normal\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 77.032,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"583420a8-8903-485e-8c35-003814506838\",\n
+        \   \"number\": \"26900300\",\n    \"shortname\": \"Fankel UP\",\n    \"longname\":
+        \"FANKEL UP\",\n    \"km\": 58.9,\n    \"agency\": \"STANDORT KOBLENZ\",\n
+        \   \"longitude\": 7.227244,\n    \"latitude\": 50.128054,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 349\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        290.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 77.022,\n          \"validFrom\": \"2018-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"68198b48-8a0f-4fa3-85fe-3aad94233a10\",\n
+        \   \"number\": \"26900280\",\n    \"shortname\": \"Fankel OP\",\n    \"longname\":
+        \"FANKEL OP\",\n    \"km\": 59.7,\n    \"agency\": \"STANDORT KOBLENZ\",\n
+        \   \"longitude\": 7.229433,\n    \"latitude\": 50.121763,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 350\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        920.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 77.022,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"20640279-2334-4acd-afb5-c8f3afc18379\",\n
+        \   \"number\": \"26900100\",\n    \"shortname\": \"Sankt Aldegund UP\",\n
+        \   \"longname\": \"SANKT ALDEGUND UP\",\n    \"km\": 78.1,\n    \"agency\":
+        \"STANDORT KOBLENZ\",\n    \"longitude\": 7.133994,\n    \"latitude\": 50.089316,\n
+        \   \"voiceServiceNumber\": \"+49 228 286527 351\",\n    \"water\": {\n      \"shortname\":
+        \"MOSEL\",\n      \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n
+        \     {\n        \"shortname\": \"W\",\n        \"longname\": \"WASSERSTAND
+        ROHDATEN\",\n        \"unit\": \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\":
+        {\n          \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        293.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 84.022,\n          \"validFrom\": \"2018-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"e4d6a271-c0a9-44cd-8066-7f7311fb0b99\",\n
+        \   \"number\": \"26900080\",\n    \"shortname\": \"Sankt Aldegund OP\",\n
+        \   \"longname\": \"SANKT ALDEGUND OP\",\n    \"km\": 78.48,\n    \"agency\":
+        \"STANDORT KOBLENZ\",\n    \"longitude\": 7.133286,\n    \"latitude\": 50.085996,\n
+        \   \"voiceServiceNumber\": \"+49 228 286527 352\",\n    \"water\": {\n      \"shortname\":
+        \"MOSEL\",\n      \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n
+        \     {\n        \"shortname\": \"W\",\n        \"longname\": \"WASSERSTAND
+        ROHDATEN\",\n        \"unit\": \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\":
+        {\n          \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        919.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 84.022,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"ee861944-647f-4242-bf61-60f9b9d75fb7\",\n
+        \   \"number\": \"26700900\",\n    \"shortname\": \"Enkirch UP\",\n    \"longname\":
+        \"ENKIRCH UP\",\n    \"km\": 102.6,\n    \"agency\": \"STANDORT KOBLENZ\",\n
+        \   \"longitude\": 7.122932,\n    \"latitude\": 49.978067,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 353\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        288.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 91.016,\n          \"validFrom\": \"2018-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"87207dcd-5f3d-4672-a660-5a3b1563baa4\",\n
+        \   \"number\": \"26700880\",\n    \"shortname\": \"Enkirch OP\",\n    \"longname\":
+        \"ENKIRCH OP\",\n    \"km\": 103.128,\n    \"agency\": \"STANDORT KOBLENZ\",\n
+        \   \"longitude\": 7.122974,\n    \"latitude\": 49.978080,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 354\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        971.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 91.016,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"d867e7e9-feb9-4d36-8757-4afd865e697b\",\n
+        \   \"number\": \"26700600\",\n    \"shortname\": \"Zeltingen UP\",\n    \"longname\":
+        \"ZELTINGEN UP\",\n    \"km\": 123.4,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"longitude\": 7.016038,\n    \"latitude\": 49.950180,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 355\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        271.0,\n          \"stateMnwMhw\": \"normal\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 98.512,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"8b802863-402e-4bb9-8d39-976d27519796\",\n
+        \   \"number\": \"26700580\",\n    \"shortname\": \"Zeltingen OP\",\n    \"longname\":
+        \"ZELTINGEN OP\",\n    \"km\": 124.1,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"longitude\": 7.027701,\n    \"latitude\": 49.948424,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 356\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        825.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 98.512,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"a392113c-d040-4b36-b47d-9099275bb308\",\n
+        \   \"number\": \"26700400\",\n    \"shortname\": \"Wintrich UP\",\n    \"longname\":
+        \"WINTRICH UP\",\n    \"km\": 141.1,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"longitude\": 6.946620,\n    \"latitude\": 49.875710,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 357\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        256.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 104.518,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"cb4789e4-0c13-45ff-8173-c3803f5e6e93\",\n
+        \   \"number\": \"26700380\",\n    \"shortname\": \"Wintrich OP\",\n    \"longname\":
+        \"WINTRICH OP\",\n    \"km\": 141.7,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"longitude\": 6.955301,\n    \"latitude\": 49.881801,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 358\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        968.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 104.518,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"dc344605-c507-4054-b4e3-293cf0602bc4\",\n
+        \   \"number\": \"26700200\",\n    \"shortname\": \"Detzem UP\",\n    \"longname\":
+        \"DETZEM UP\",\n    \"km\": 165.4,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"longitude\": 6.841297,\n    \"latitude\": 49.824109,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 359\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        267.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 112.012,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"c40912fd-8217-41d0-be2d-3e4073f0df35\",\n
+        \   \"number\": \"26700180\",\n    \"shortname\": \"Detzem OP\",\n    \"longname\":
+        \"DETZEM OP\",\n    \"km\": 167.7,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"longitude\": 6.852174,\n    \"latitude\": 49.807019,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 360\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        1119.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 112.012,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"4c1b6f17-18ce-4c79-83cd-4148163c45ad\",\n
+        \   \"number\": \"26700100\",\n    \"shortname\": \"Mehring AMS\",\n    \"longname\":
+        \"MEHRING AMS\",\n    \"km\": 171.7,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"voiceServiceNumber\": \"+49 228 286527 361\",\n    \"water\": {\n      \"shortname\":
+        \"MOSEL\",\n      \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n
+        \     {\n        \"shortname\": \"W\",\n        \"longname\": \"WASSERSTAND
+        ROHDATEN\",\n        \"unit\": \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\":
+        {\n          \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        217.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"abd34ee6-a578-4639-b73d-fa4e08f40345\",\n
+        \   \"number\": \"26500150\",\n    \"shortname\": \"Ruwer\",\n    \"longname\":
+        \"RUWER\",\n    \"km\": 185.94,\n    \"agency\": \"STANDORT TRIER\",\n    \"longitude\":
+        6.704234,\n    \"latitude\": 49.783052,\n    \"voiceServiceNumber\": \"+49
+        228 286527 362\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\":
+        \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        234.0,\n          \"stateMnwMhw\": \"normal\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 121.013,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"3bec53ca-444e-4014-a7b0-07b3591e954b\",\n
+        \   \"number\": \"26500100\",\n    \"shortname\": \"Trier UP\",\n    \"longname\":
+        \"TRIER UP\",\n    \"km\": 195.3,\n    \"agency\": \"STANDORT TRIER\",\n    \"longitude\":
+        6.626853,\n    \"latitude\": 49.732189,\n    \"voiceServiceNumber\": \"+49
+        228 286527 363\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\":
+        \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        270.0,\n          \"stateMnwMhw\": \"normal\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 121.013,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"9d2b4126-6ac3-4693-ae6a-e4dc88e150f3\",\n
+        \   \"number\": \"26500080\",\n    \"shortname\": \"Trier OP\",\n    \"longname\":
+        \"TRIER OP\",\n    \"km\": 196.2,\n    \"agency\": \"STANDORT TRIER\",\n    \"voiceServiceNumber\":
+        \"+49 228 286527 364\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:00:00+01:00\",\n          \"value\":
+        936.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 121.013,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"69308142-f78e-4877-9af8-e7221b01d303\",\n
+        \   \"number\": \"26100200\",\n    \"shortname\": \"Grevenmacher UP\",\n    \"longname\":
+        \"GREVENMACHER UP\",\n    \"km\": 212.5,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"longitude\": 6.441409,\n    \"latitude\": 49.675048,\n    \"water\":
+        {\n      \"shortname\": \"MOSEL\",\n      \"longname\": \"MOSEL\"\n    },\n
+        \   \"timeseries\": [\n      {\n        \"shortname\": \"W\",\n        \"longname\":
+        \"WASSERSTAND ROHDATEN\",\n        \"unit\": \"cm\",\n        \"equidistance\":
+        15,\n        \"currentMeasurement\": {\n          \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n
+        \         \"value\": 225.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 128.258,\n          \"validFrom\": \"2020-11-10\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"6e72bebf-540a-4180-bcf1-18c464a0c007\",\n
+        \   \"number\": \"2610180\",\n    \"shortname\": \"Grevenmacher OP\",\n    \"longname\":
+        \"GREVENMACHER OP\",\n    \"km\": 213.3,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\": \"MOSEL\"\n
+        \   },\n    \"timeseries\": [\n      {\n        \"shortname\": \"W\",\n        \"longname\":
+        \"WASSERSTAND ROHDATEN\",\n        \"unit\": \"cm\",\n        \"equidistance\":
+        15,\n        \"currentMeasurement\": {\n          \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n
+        \         \"value\": 846.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 128.258,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"bb5560fc-7995-40a2-b92f-3d828c67dcfa\",\n
+        \   \"number\": \"26100140\",\n    \"shortname\": \"Wincheringen\",\n    \"longname\":
+        \"WINCHERINGEN\",\n    \"km\": 222.2,\n    \"agency\": \"STANDORT TRIER\",\n
+        \   \"longitude\": 6.404457,\n    \"latitude\": 49.606791,\n    \"voiceServiceNumber\":
+        \"+49 228 286527 365\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n
+        \     \"longname\": \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        221.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 134.499,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"dfdf753b-75bd-46f0-8cde-15545be9bfba\",\n
+        \   \"number\": \"26100130\",\n    \"shortname\": \"Stadtbredimus UP\",\n
+        \   \"longname\": \"STADTBREDIMUS UP\",\n    \"km\": 229.44,\n    \"agency\":
+        \"STANDORT TRIER\",\n    \"longitude\": 6.372089,\n    \"latitude\": 49.563032,\n
+        \   \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\": \"MOSEL\"\n
+        \   },\n    \"timeseries\": [\n      {\n        \"shortname\": \"W\",\n        \"longname\":
+        \"WASSERSTAND ROHDATEN\",\n        \"unit\": \"cm\",\n        \"equidistance\":
+        15,\n        \"currentMeasurement\": {\n          \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n
+        \         \"value\": 223.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"normal\"\n        }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"cceb7060-7c46-4cb7-a50a-6f7baeb8737a\",\n
+        \   \"number\": \"26100110\",\n    \"shortname\": \"Stadtbredimus OP\",\n
+        \   \"longname\": \"STADTBREDIMUS OP\",\n    \"km\": 230.5,\n    \"agency\":
+        \"STANDORT TRIER\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\":
+        \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        613.0,\n          \"stateMnwMhw\": \"unknown\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 134.5,\n          \"validFrom\": \"2019-11-01\"\n
+        \       }\n      }\n    ]\n  },\n  {\n    \"uuid\": \"c263ea53-ca4d-41f5-b3f5-6178fec302aa\",\n
+        \   \"number\": \"26100100\",\n    \"shortname\": \"Perl\",\n    \"longname\":
+        \"PERL\",\n    \"km\": 241.8,\n    \"agency\": \"STANDORT TRIER\",\n    \"longitude\":
+        6.369035,\n    \"latitude\": 49.472575,\n    \"voiceServiceNumber\": \"+49
+        228 286527 366\",\n    \"water\": {\n      \"shortname\": \"MOSEL\",\n      \"longname\":
+        \"MOSEL\"\n    },\n    \"timeseries\": [\n      {\n        \"shortname\":
+        \"W\",\n        \"longname\": \"WASSERSTAND ROHDATEN\",\n        \"unit\":
+        \"cm\",\n        \"equidistance\": 15,\n        \"currentMeasurement\": {\n
+        \         \"timestamp\": \"2026-12-20T09:15:00+01:00\",\n          \"value\":
+        223.0,\n          \"stateMnwMhw\": \"normal\",\n          \"stateNswHsw\":
+        \"unknown\"\n        },\n        \"gaugeZero\": {\n          \"unit\": \"m.
+        \xFC. NHN\",\n          \"value\": 138.491,\n          \"validFrom\": \"2019-01-01\"\n
+        \       }\n      }\n    ]\n  }\n]"
+    headers:
+      content-type:
+      - application/json;charset=UTF-8
+    status:
+      code: 200
+      message: '200'
+version: 1
