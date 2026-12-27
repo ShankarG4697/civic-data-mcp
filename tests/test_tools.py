@@ -175,6 +175,16 @@ async def test_get_latest_reports_source_licence_age_and_stale(server: Any) -> N
     assert bonn["stale"] and bonn["note"] == "Wartungsarbeiten"
 
 
+async def test_get_latest_states_source_and_licence_once(server: Any) -> None:
+    out = await ok(server, "get_latest", country="SG", measure="rainfall_5min")
+
+    assert out["source"] == "data.gov.sg"
+    assert out["licence"] == "Singapore Open Data Licence v1.0" and out["licence_url"]
+    assert out["readings"]
+    for r in out["readings"]:
+        assert not {"source", "licence", "licence_url"} & r.keys()
+
+
 async def test_get_latest_filters_by_name_and_caps_the_list(server: Any) -> None:
     koeln = await ok(
         server, "get_latest", country="DE", measure="water_level", name_contains="köln"

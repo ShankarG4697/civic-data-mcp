@@ -80,7 +80,7 @@ visible.
 | --- | --- |
 | `list_sources` | Each source, its measures and how often they update, its licence and any caveat. |
 | `list_stations` | Stations reporting a measure in a country, optionally filtered by name. |
-| `get_latest` | Latest readings, each with source, licence, observation time, age in minutes and a stale flag. |
+| `get_latest` | Latest readings, with source and licence stated once; each reading has its observation time, age in minutes and a stale flag. |
 | `search_datasets` | Datasets in a country's catalogue, each with its licences. Germany: keyword search. Singapore: browse by page. |
 | `describe_dataset` | One dataset: publisher, last change, formats, licences, description (capped at 2000 characters). |
 
@@ -157,8 +157,8 @@ MCP client ──stdio──> server.py ──> tools.py (read-only tools, argum
 | PEGELONLINE (WSV) | [Datenlizenz Deutschland Zero 2.0](https://www.govdata.de/dl-de/zero-2-0) | **Unchecked raw data, provided without warranty of accuracy.** Gauges may carry a comment such as maintenance work; it is passed on as the reading's `note`. |
 | GovData catalogue | Per dataset | Each dataset has its own licence, set by its publisher. The tools return it with every result; check it before reusing the data. |
 
-The tools return the licence and its link with every reading and dataset, so an assistant can
-attribute its answer.
+The tools return the licence and its link with every set of readings and every dataset, so an
+assistant can attribute its answer.
 
 ## Limits
 

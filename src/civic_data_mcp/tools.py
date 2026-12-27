@@ -15,7 +15,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from civic_data_mcp.cache import TTLCache, fetch_cached, utcnow
 from civic_data_mcp.models import Dataset, DatasetSummary, Location, Reading
@@ -33,6 +33,8 @@ MAX_TEXT = 2000  # characters of a dataset description returned
 # upstream often publishes a few minutes late.
 STALE_INTERVALS = 3
 STALE_FLOOR = timedelta(minutes=30)
+# Same for every reading of a source, so get_latest states them once, in the envelope.
+PER_SOURCE = {"source", "licence", "licence_url"}
 
 Country = Annotated[Literal["SG", "DE"], Field(description="SG: Singapore. DE: Germany.")]
 Measure = Annotated[
@@ -121,7 +123,19 @@ class StationList(BaseModel):
     stations: list[Station]
 
 
-class LatestReading(Reading):
+class LatestReading(BaseModel):
+    """A Reading without source, licence and licence_url: LatestReadings states them once."""
+
+    model_config = ConfigDict(extra="forbid")  # a field added to Reading must be added here too
+
+    station_id: str
+    station_name: str | None
+    location: Location | None
+    measure: str
+    unit: str
+    value: float
+    observed_at: datetime  # UTC
+    note: str | None
     age_minutes: float  # time since observation, when the response was made
     stale: bool  # older than `max_age_minutes` of LatestReadings
 
@@ -239,7 +253,7 @@ def register(mcp: MCPServer) -> None:
             total=len(found),
             readings=[
                 LatestReading(
-                    **r.model_dump(),
+                    **r.model_dump(exclude=PER_SOURCE),
                     age_minutes=_minutes(r.age(now)),
                     stale=r.is_stale(max_age, now),
                 )
