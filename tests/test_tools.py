@@ -4,6 +4,7 @@ The adapters' contracts with the real APIs are covered by the recorded tests; th
 the tools add: argument validation, filtering, caps, freshness and error reporting.
 """
 
+import asyncio
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -13,7 +14,10 @@ import pytest
 from mcp.client import Client
 from mcp.types import CallToolResult
 
-from civic_data_mcp.tools import MAX_TEXT, build_server
+from civic_data_mcp.cache import TTLCache, fetch_cached
+from civic_data_mcp.models import Reading
+from civic_data_mcp.sources.pegelonline import Pegelonline
+from civic_data_mcp.tools import MAX_TEXT, build_server, warm_up
 
 SG_ID = "d_000598f9f69718ffd6c77ae367a5d84f"
 Handler = Callable[[httpx.Request], httpx.Response]
@@ -268,3 +272,37 @@ async def test_describe_dataset_rejects_bad_ids(
 
     assert result.is_error
     assert not requests
+
+
+async def test_warm_up_fills_the_cache(requests: list[httpx.Request]) -> None:
+    cache: TTLCache[list[Reading]] = TTLCache()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(fake_upstream(requests))) as http:
+        source = Pegelonline(http)
+        await warm_up(cache, source, "water_level")
+        hit = await fetch_cached(cache, source, "water_level")
+    assert len(hit.value) == 3
+    assert len(requests) == 1  # the question was answered from the warmed cache
+
+
+async def test_failed_warm_up_is_logged_not_raised(caplog: pytest.LogCaptureFixture) -> None:
+    down = httpx.MockTransport(lambda _: httpx.Response(404, json={"message": "gone"}))
+    async with httpx.AsyncClient(transport=down) as http:
+        await warm_up(TTLCache(), Pegelonline(http, retries=0), "water_level")
+    assert "warm-up of pegelonline water_level failed" in caplog.text
+
+
+async def test_start_up_does_not_wait_for_warm_up() -> None:
+    started = asyncio.Event()
+
+    async def never_answers(_: httpx.Request) -> httpx.Response:
+        started.set()
+        await asyncio.Event().wait()
+        raise AssertionError("unreachable")
+
+    server = build_server(
+        lambda: httpx.AsyncClient(transport=httpx.MockTransport(never_answers)), warm=True
+    )
+    async with Client(server) as client:
+        result = await client.call_tool("list_sources", {})
+        await asyncio.wait_for(started.wait(), 1)  # the warm-up is running in the background
+    assert not result.is_error  # answered while upstream hung; closing cancelled the warm-up
