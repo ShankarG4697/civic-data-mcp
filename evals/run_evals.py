@@ -44,16 +44,20 @@ async def run_case(
     client: Client, case: str, tool: str, args: dict[str, Any], check: Check, *, error: bool = False
 ) -> Result:
     start = time.perf_counter()
-    result = await client.call_tool(tool, args)
+    body = ""
+    try:
+        result = await client.call_tool(tool, args)
+        body = text_of(result)
+        if error:
+            why = None if result.is_error else "expected an error, got data"
+            why = why or check(body)
+        elif result.is_error:
+            why = f"tool error: {body[:120]}"
+        else:
+            why = check(result.structured_content)
+    except Exception as exc:  # one broken case must not lose the report
+        why = f"crashed: {exc!r}"[:200]
     ms = (time.perf_counter() - start) * 1000
-    body = text_of(result)
-    if error:
-        why = None if result.is_error else "expected an error, got data"
-        why = why or check(body)
-    elif result.is_error:
-        why = f"tool error: {body[:120]}"
-    else:
-        why = check(result.structured_content)
     return Result(case, tool, why is None, ms, len(body.encode()), why or "")
 
 
@@ -98,8 +102,11 @@ async def main() -> None:
                 "sources listed",
                 "list_sources",
                 {},
-                lambda o: expect(
-                    sum(len(s["measures"]) for s in o["result"]) == 7, "expected 7 measures"
+                lambda o: (
+                    expect(len(o["result"]) == 2, f"{len(o['result'])} sources")
+                    or expect(
+                        sum(len(s["measures"]) for s in o["result"]) == 7, "expected 7 measures"
+                    )
                 ),
                 False,
             ),
@@ -193,14 +200,15 @@ async def main() -> None:
                 "bad dataset id refused",
                 "describe_dataset",
                 {"country": "DE", "dataset_id": "../../etc/passwd"},
-                lambda t: None,
+                # rejected by the argument schema, before any upstream call
+                lambda t: expect("should match pattern" in t, "not rejected by the id pattern"),
                 True,
             ),
             (
                 "over-limit refused",
                 "list_stations",
                 {"country": "SG", "measure": "pm25", "limit": 500},
-                lambda t: None,
+                lambda t: expect("less than or equal to 200" in t, "not rejected by the limit"),
                 True,
             ),
         ]

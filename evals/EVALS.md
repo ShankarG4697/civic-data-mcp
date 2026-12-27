@@ -59,7 +59,7 @@ answered from the cache for 15 minutes.
 ## 1b. Automated live evals: 2026-12-27, after speed fixes
 
 Same machine and connection as Dec 20. The three fixes (PRs #25, #26, #27) were merged together
-locally, not on master. There were 3 runs about 15 s apart, all 13/13 pass. Latency is the median
+locally, not on master: these numbers hold for master only once all three are merged. There were 3 runs about 15 s apart, all 13/13 pass. Latency is the median
 of the 3 runs.
 
 - Server start to ready: **497 ms** (Dec 20: 616 ms). Start-up does not wait for the warm-up.
