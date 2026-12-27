@@ -5,7 +5,7 @@ from typing import Any
 import httpx
 import pytest
 
-from civic_data_mcp.ratelimit import TokenBucket
+from civic_data_mcp.ratelimit import Limiter, RollingWindow, TokenBucket
 from civic_data_mcp.sources import UpstreamError, get_with_retry, retry_after_seconds
 
 URL = "https://example.org/data"
@@ -29,7 +29,7 @@ class Recorder:
     async def sleep(self, seconds: float) -> None:
         self.sleeps.append(seconds)
 
-    async def get(self, bucket: TokenBucket | None = None, **kwargs: Any) -> httpx.Response:
+    async def get(self, bucket: Limiter | None = None, **kwargs: Any) -> httpx.Response:
         bucket = bucket or TokenBucket(100, 100)
         kwargs = {"sleep": self.sleep, "jitter": lambda: 1.0} | kwargs
         async with httpx.AsyncClient(transport=httpx.MockTransport(self.handler)) as http:
@@ -96,6 +96,24 @@ async def test_every_attempt_takes_a_rate_limit_token() -> None:
     r = Recorder(httpx.Response(503), httpx.Response(200))
     await r.get(CountingBucket(1, 1))
     assert taken == 2
+
+
+async def test_retries_use_up_rolling_window_slots() -> None:
+    now = 0.0
+
+    async def sleep(seconds: float) -> None:
+        nonlocal now
+        now += seconds
+
+    window = RollingWindow(6, 11.0, clock=lambda: now, sleep=sleep)
+    r = Recorder(httpx.Response(503), httpx.Response(503), httpx.Response(200))
+    await r.get(window, sleep=sleep)  # 3 attempts, 2 + 4 s of backoff
+    assert now == 6
+    for _ in range(3):
+        await window.acquire()
+    assert now == 6  # 3 + 3 slots used
+    await window.acquire()
+    assert now == 11  # the 7th waits until the first attempt is 11 s old
 
 
 async def test_jitter_scales_backoff() -> None:

@@ -14,7 +14,7 @@ import httpx
 from pydantic import AliasChoices, AwareDatetime, BaseModel, Field, ValidationError
 
 from civic_data_mcp.models import Dataset, DatasetSummary, Licence, Location, Reading
-from civic_data_mcp.ratelimit import TokenBucket
+from civic_data_mcp.ratelimit import Limiter, RollingWindow, TokenBucket
 from civic_data_mcp.sources import UpstreamError, get_with_retry, parse
 
 BASE_URL = "https://api-open.data.gov.sg/v2/real-time/api"
@@ -116,14 +116,16 @@ class DataGovSg:
     notice: str | None = None
 
     def __init__(
-        self, http: httpx.AsyncClient, bucket: TokenBucket | None = None, retries: int = 3
+        self, http: httpx.AsyncClient, bucket: Limiter | None = None, retries: int = 3
     ) -> None:
         self._http = http
         self._retries = retries
-        # Upstream allows 6 keyless calls per fixed 10 s window. A bucket allows
-        # capacity + rate * 10 calls in any 10 s: 1 + 0.4 * 10 = 5, one call of margin for
-        # network latency. The bucket is per instance, so share one instance per process.
-        self._bucket = bucket or TokenBucket(capacity=1, refill_per_second=0.4)
+        # Upstream allows 6 keyless calls per 10 s. At most 6 calls start in any rolling 11 s,
+        # so 6 go at once and none waits needlessly; the extra second covers network delay
+        # between our clock and upstream's. A token bucket can't do both: one sized for a burst
+        # of 6 also refills, allowing up to 12 in 10 s. Retries take a slot too. The limit is
+        # per instance, so share one instance per process.
+        self._bucket = bucket or RollingWindow(max_calls=6, window=11.0)
 
     async def fetch(self, measure: str) -> list[Reading]:
         if measure == PM25:
@@ -144,7 +146,7 @@ async def _get_data(
     http: httpx.AsyncClient,
     base_url: str,
     path: str,
-    bucket: TokenBucket,
+    bucket: Limiter,
     retries: int,
     params: Mapping[str, str] | None = None,
 ) -> Any:

@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from civic_data_mcp.ratelimit import TokenBucket
+from civic_data_mcp.ratelimit import RollingWindow, TokenBucket
 
 
 class FakeClock:
@@ -63,3 +63,44 @@ def test_rejects_bad_config() -> None:
         TokenBucket(0, 1.0)
     with pytest.raises(ValueError):
         TokenBucket(1, 0)
+
+
+def window(clock: FakeClock) -> RollingWindow:
+    return RollingWindow(6, 11.0, clock=clock, sleep=clock.sleep)
+
+
+async def test_rolling_window_lets_six_go_at_once_then_seventh_waits_11_s() -> None:
+    clock = FakeClock()
+    w = window(clock)
+    times = []
+    for _ in range(7):
+        await w.acquire()
+        times.append(clock.now)
+    assert times == pytest.approx([0] * 6 + [11])
+
+
+async def test_rolling_window_never_allows_more_than_six_in_10_s() -> None:
+    clock = FakeClock()
+    w = window(clock)
+    times: list[float] = []
+
+    async def call() -> None:
+        await clock.sleep(0)  # yield so callers interleave
+        await w.acquire()
+        times.append(clock.now)
+
+    # bursts and stragglers, all concurrent
+    await asyncio.gather(*(call() for _ in range(30)))
+    clock.now += 3.7
+    await asyncio.gather(*(call() for _ in range(5)))
+    times.sort()
+    assert len(times) == 35
+    assert max(sum(1 for t in times if start <= t < start + 10) for start in times) <= 6
+    assert max(sum(1 for t in times if start <= t < start + 11) for start in times) <= 6
+
+
+def test_rolling_window_rejects_bad_config() -> None:
+    with pytest.raises(ValueError):
+        RollingWindow(0, 11.0)
+    with pytest.raises(ValueError):
+        RollingWindow(6, 0)
