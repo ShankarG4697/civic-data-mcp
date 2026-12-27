@@ -75,7 +75,7 @@ class SlidingWindow:
         self._window = window
         self._clock = clock
         self._sleep = sleep
-        self._calls: deque[float] = deque()  # start times of the calls in the window
+        self._expiries: deque[float] = deque()  # when each call in the window leaves it
         self._lock = asyncio.Lock()  # callers queue in arrival order
 
     async def acquire(self) -> None:
@@ -83,9 +83,11 @@ class SlidingWindow:
         async with self._lock:
             while True:
                 now = self._clock()
-                while self._calls and self._calls[0] <= now - self._window:
-                    self._calls.popleft()
-                if len(self._calls) < self._max:
-                    self._calls.append(now)
+                # One stored number for both the check and the sleep, so float rounding can't
+                # leave a call in the window after a sleep that was meant to clear it.
+                while self._expiries and self._expiries[0] <= now:
+                    self._expiries.popleft()
+                if len(self._expiries) < self._max:
+                    self._expiries.append(now + self._window)
                     return
-                await self._sleep(self._calls[0] + self._window - now)
+                await self._sleep(self._expiries[0] - now)

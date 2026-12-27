@@ -111,3 +111,12 @@ def test_sliding_window_rejects_bad_config() -> None:
         SlidingWindow(0, 11.0)
     with pytest.raises(ValueError):
         SlidingWindow(6, 0)
+
+
+async def test_sliding_window_ends_on_fractional_times() -> None:
+    clock = FakeClock()
+    clock.now = 0.1
+    w = window(clock)
+    for _ in range(7):
+        await asyncio.wait_for(w.acquire(), 1)  # never spins on float rounding
+    assert clock.now == pytest.approx(11.1)

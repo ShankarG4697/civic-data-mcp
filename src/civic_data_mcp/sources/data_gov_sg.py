@@ -191,7 +191,8 @@ class DataGovSgCatalogue:
         self._http = http
         self._retries = retries
         # No published limit for catalogue calls (the guide lists limits per API: realtime,
-        # datastore, downloads). Use the realtime API's keyless pace, in a bucket of its own.
+        # datastore, downloads). Kept at the old, gentler pace: 1 call per 2.5 s, in a bucket of
+        # its own.
         self._bucket = bucket or TokenBucket(capacity=1, refill_per_second=0.4)
 
     async def browse(self, page: int = 1) -> list[DatasetSummary]:
