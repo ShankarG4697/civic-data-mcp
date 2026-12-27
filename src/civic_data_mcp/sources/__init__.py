@@ -15,7 +15,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from civic_data_mcp.models import Dataset, Reading
-from civic_data_mcp.ratelimit import TokenBucket
+from civic_data_mcp.ratelimit import Limiter
 
 USER_AGENT = "civic-data-mcp (+https://github.com/ShankarG4697/civic-data-mcp)"
 
@@ -77,7 +77,7 @@ def _jitter() -> float:
 async def get_with_retry(
     http: httpx.AsyncClient,
     url: str,
-    bucket: TokenBucket,
+    bucket: Limiter,
     *,
     params: Mapping[str, str] | None = None,
     retries: int = 3,

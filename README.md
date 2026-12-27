@@ -95,9 +95,10 @@ metres to centimetres). Gauges that measure against sea level instead of the gau
 skipped, so all water levels compare. Adding a country means adding one adapter; the tools do not
 change.
 
-**Rate limiting.** Each source owns an async token bucket sized to its API's limit. data.gov.sg
-allows 6 keyless calls per 10 seconds; the bucket allows at most 5, one of margin. Sources with no
-published limit get a gentle default.
+**Rate limiting.** Each source owns an async rate limiter sized to its API's limit. data.gov.sg's
+real-time API allows 6 keyless calls per 10 seconds; its limiter lets at most 6 calls start in any
+sliding 11-second window, a second of margin for network delay. Retries count too. Sources with no
+published limit get a gentle token bucket.
 
 **Cache and freshness.** Readings are cached in memory for the source's update interval (1 minute
 for Singapore weather, 5 for rainfall, 15 for water levels, 60 for PM2.5), so repeat questions
@@ -133,7 +134,7 @@ MCP client ──stdio──> server.py ──> tools.py (read-only tools, argum
                                       ├── cache.py      TTL cache: age, stale flag, stale fallback
                                       │
                                       └── sources/<api>.py ──httpx──> upstream API
-                                              │  own token bucket; retries with backoff
+                                              │  own rate limiter; retries with backoff
                                               │  raw JSON validated, then normalised
                                               v
                                           models.Reading / models.Dataset
@@ -147,7 +148,7 @@ MCP client ──stdio──> server.py ──> tools.py (read-only tools, argum
 | `sources/govdata.py` | German dataset catalogue (CKAN). |
 | `sources/__init__.py` | `Source` and `Catalogue` protocols, HTTP client, retries. |
 | `models.py` | `Reading`, `Dataset` and `Licence`. |
-| `cache.py`, `ratelimit.py` | TTL cache and token bucket. |
+| `cache.py`, `ratelimit.py` | TTL cache, sliding-window limiter and token bucket. |
 
 ## Sources and licences
 
@@ -171,8 +172,8 @@ assistant can attribute its answer.
   raw data.
 - **In-memory cache, per connection.** Over stdio that is one cache per running server; nothing is
   stored on disk.
-- **Keyless rate limits.** data.gov.sg allows 6 keyless calls per 10 seconds, so a burst of
-  questions about different Singapore measures waits a few seconds for the rate limiter.
+- **Keyless rate limits.** data.gov.sg allows 6 keyless calls per 10 seconds, so a burst of more
+  than 6 Singapore calls waits up to 11 seconds for the rate limiter.
 
 ## Development
 
