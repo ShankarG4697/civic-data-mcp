@@ -4,8 +4,10 @@ Arguments are validated by their schema before a tool runs. Every response is ca
 `limit` argument (with the total count, so truncation is visible), long texts by MAX_TEXT.
 """
 
+import asyncio
+import logging
 from collections.abc import AsyncIterator, Callable, Iterator
-from contextlib import AbstractAsyncContextManager, asynccontextmanager, contextmanager
+from contextlib import AbstractAsyncContextManager, asynccontextmanager, contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
@@ -17,12 +19,15 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
-from civic_data_mcp.cache import TTLCache, fetch_cached, utcnow
+from civic_data_mcp.cache import Cached, TTLCache, fetch_cached, utcnow
 from civic_data_mcp.models import Dataset, DatasetSummary, Location, Reading
 from civic_data_mcp.sources import Source, UpstreamError, make_client
 from civic_data_mcp.sources.data_gov_sg import DataGovSg, DataGovSgCatalogue
 from civic_data_mcp.sources.govdata import GovData
 from civic_data_mcp.sources.pegelonline import Pegelonline
+
+log = logging.getLogger(__name__)
+WARM = ("DE", "water_level")  # fetched in the background after start-up, see warm_up
 
 # Reads public data from the internet; calling twice does no harm.
 READ_ONLY = ToolAnnotations(
@@ -67,19 +72,51 @@ class State:
     sg_catalogue: DataGovSgCatalogue
     de_catalogue: GovData
     cache: TTLCache[list[Reading]] = field(default_factory=TTLCache)
+    warming: asyncio.Task[None] | None = None  # the background fetch of WARM, while it runs
+
+    async def fetch(self, country: str, measure: str) -> Cached[list[Reading]]:
+        """Readings via the cache. A question about WARM waits for a running warm-up instead of
+        starting a second full download."""
+        if self.warming and (country, measure) == WARM:
+            await asyncio.shield(self.warming)  # a cancelled question must not cancel it
+        return await fetch_cached(self.cache, self.sources[country], measure)
+
+
+async def warm_up(cache: TTLCache[list[Reading]], source: Source, measure: str) -> None:
+    """Fill the cache for one measure. Logs a failure instead of raising: it is only a head start.
+
+    PEGELONLINE returns every gauge in one call of about 2 s; warming it in the background means
+    the first water-level question is answered from the cache.
+    """
+    try:
+        await fetch_cached(cache, source, measure)
+    except Exception as exc:
+        log.warning("warm-up of %s %s failed: %s", source.id, measure, exc, exc_info=True)
 
 
 def lifespan_with(
-    make_http: Callable[[], httpx.AsyncClient],
+    make_http: Callable[[], httpx.AsyncClient], *, warm: bool = False
 ) -> Callable[[MCPServer], AbstractAsyncContextManager[State]]:
     @asynccontextmanager
     async def lifespan(_: MCPServer) -> AsyncIterator[State]:
         async with make_http() as http:
-            yield State(
+            state = State(
                 sources={"SG": DataGovSg(http), "DE": Pegelonline(http)},
                 sg_catalogue=DataGovSgCatalogue(http),
                 de_catalogue=GovData(http),
             )
+            if warm:  # started, not awaited: start-up never waits for upstream
+                country, measure = WARM
+                state.warming = asyncio.create_task(
+                    warm_up(state.cache, state.sources[country], measure)
+                )
+            try:
+                yield state
+            finally:
+                if state.warming:
+                    state.warming.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await state.warming  # done before the HTTP client closes
 
     return lifespan
 
@@ -205,7 +242,7 @@ def register(mcp: MCPServer) -> None:
         state = _state(ctx)
         source = state.sources[country]
         with _as_tool_errors():
-            cached = await fetch_cached(state.cache, source, measure)
+            cached = await state.fetch(country, measure)
         stations = {
             r.station_id: Station(id=r.station_id, name=r.station_name, location=r.location)
             for r in cached.value
@@ -236,7 +273,7 @@ def register(mcp: MCPServer) -> None:
         state = _state(ctx)
         source = state.sources[country]
         with _as_tool_errors():
-            cached = await fetch_cached(state.cache, source, measure)
+            cached = await state.fetch(country, measure)
         max_age = max(STALE_INTERVALS * source.update_intervals[measure], STALE_FLOOR)
         now = utcnow()
         found = [r for r in cached.value if _matches(r, name_contains)]
@@ -333,14 +370,20 @@ def register(mcp: MCPServer) -> None:
         return dataset
 
 
-def build_server(make_http: Callable[[], httpx.AsyncClient] = make_client) -> MCPServer:
-    """The server, with its tools. Tests pass `make_http` to replace the network."""
+def build_server(
+    make_http: Callable[[], httpx.AsyncClient] = make_client, *, warm: bool = False
+) -> MCPServer:
+    """The server, with its tools. Tests pass `make_http` to replace the network.
+
+    `warm` fills the water-level cache in the background after start-up. Off by default, so tests
+    never warm up; the entry point turns it on.
+    """
     mcp = MCPServer(
         "civic-data-mcp",
         instructions="Read-only access to public civic open data: Singapore weather and air "
         "quality, German river water levels, and both countries' dataset catalogues. Always "
         "show the source and licence, and say when a reading is stale.",
-        lifespan=lifespan_with(make_http),
+        lifespan=lifespan_with(make_http, warm=warm),
     )
     register(mcp)
     return mcp
