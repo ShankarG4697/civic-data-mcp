@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from civic_data_mcp.ratelimit import RollingWindow, TokenBucket
+from civic_data_mcp.ratelimit import SlidingWindow, TokenBucket
 
 
 class FakeClock:
@@ -66,11 +66,11 @@ def test_rejects_bad_config() -> None:
         TokenBucket(1, 0)
 
 
-def window(clock: FakeClock) -> RollingWindow:
-    return RollingWindow(6, 11.0, clock=clock, sleep=clock.sleep)
+def window(clock: FakeClock) -> SlidingWindow:
+    return SlidingWindow(6, 11.0, clock=clock, sleep=clock.sleep)
 
 
-async def test_rolling_window_lets_six_go_at_once_then_seventh_waits_11_s() -> None:
+async def test_sliding_window_lets_six_go_at_once_then_seventh_waits_11_s() -> None:
     clock = FakeClock()
     w = window(clock)
     times = []
@@ -80,7 +80,7 @@ async def test_rolling_window_lets_six_go_at_once_then_seventh_waits_11_s() -> N
     assert times == pytest.approx([0] * 6 + [11])
 
 
-async def test_rolling_window_never_allows_more_than_six_in_10_s() -> None:
+async def test_sliding_window_never_allows_more_than_six_in_10_s() -> None:
     clock = FakeClock()
     w = window(clock)
     times = []
@@ -91,10 +91,10 @@ async def test_rolling_window_never_allows_more_than_six_in_10_s() -> None:
     assert max(sum(1 for t in times if start <= t < start + 10) for start in times) <= 6
 
 
-async def test_rolling_window_holds_for_concurrent_callers() -> None:
+async def test_sliding_window_holds_for_concurrent_callers() -> None:
     # A fake clock can't model concurrent sleepers, so this one runs on real time, scaled down:
     # 6 calls per 0.11 s, checked against 0.10 s windows.
-    w = RollingWindow(6, 0.11)
+    w = SlidingWindow(6, 0.11)
     times: list[float] = []
 
     async def call() -> None:
@@ -106,8 +106,8 @@ async def test_rolling_window_holds_for_concurrent_callers() -> None:
     assert max(sum(1 for t in times if start <= t < start + 0.10) for start in times) <= 6
 
 
-def test_rolling_window_rejects_bad_config() -> None:
+def test_sliding_window_rejects_bad_config() -> None:
     with pytest.raises(ValueError):
-        RollingWindow(0, 11.0)
+        SlidingWindow(0, 11.0)
     with pytest.raises(ValueError):
-        RollingWindow(6, 0)
+        SlidingWindow(6, 0)

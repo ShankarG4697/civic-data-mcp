@@ -97,7 +97,7 @@ change.
 
 **Rate limiting.** Each source owns an async rate limiter sized to its API's limit. data.gov.sg's
 real-time API allows 6 keyless calls per 10 seconds; its limiter lets at most 6 calls start in any
-rolling 11 seconds, a second of margin for network delay. Retries count too. Sources with no
+sliding 11-second window, a second of margin for network delay. Retries count too. Sources with no
 published limit get a gentle token bucket.
 
 **Cache and freshness.** Readings are cached in memory for the source's update interval (1 minute
@@ -148,7 +148,7 @@ MCP client ──stdio──> server.py ──> tools.py (read-only tools, argum
 | `sources/govdata.py` | German dataset catalogue (CKAN). |
 | `sources/__init__.py` | `Source` and `Catalogue` protocols, HTTP client, retries. |
 | `models.py` | `Reading`, `Dataset` and `Licence`. |
-| `cache.py`, `ratelimit.py` | TTL cache, rolling-window limiter and token bucket. |
+| `cache.py`, `ratelimit.py` | TTL cache, sliding-window limiter and token bucket. |
 
 ## Sources and licences
 

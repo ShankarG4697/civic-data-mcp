@@ -5,7 +5,7 @@ from typing import Any
 import httpx
 import pytest
 
-from civic_data_mcp.ratelimit import Limiter, RollingWindow, TokenBucket
+from civic_data_mcp.ratelimit import Limiter, SlidingWindow, TokenBucket
 from civic_data_mcp.sources import UpstreamError, get_with_retry, retry_after_seconds
 
 URL = "https://example.org/data"
@@ -98,14 +98,14 @@ async def test_every_attempt_takes_a_rate_limit_token() -> None:
     assert taken == 2
 
 
-async def test_retries_use_up_rolling_window_slots() -> None:
+async def test_retries_use_up_sliding_window_slots() -> None:
     now = 0.0
 
     async def sleep(seconds: float) -> None:
         nonlocal now
         now += seconds
 
-    window = RollingWindow(6, 11.0, clock=lambda: now, sleep=sleep)
+    window = SlidingWindow(6, 11.0, clock=lambda: now, sleep=sleep)
     r = Recorder(httpx.Response(503), httpx.Response(503), httpx.Response(200))
     await r.get(window, sleep=sleep)  # 3 attempts, 2 + 4 s of backoff
     assert now == 6

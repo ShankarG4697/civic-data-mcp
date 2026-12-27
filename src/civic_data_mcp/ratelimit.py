@@ -53,8 +53,8 @@ class TokenBucket:
                 await self._sleep((1 - self._tokens) / self._rate)
 
 
-class RollingWindow:
-    """At most `max_calls` calls in any rolling `window` seconds.
+class SlidingWindow:
+    """Sliding-window limiter: at most `max_calls` calls in any `window` seconds.
 
     Unlike TokenBucket, a burst cannot be followed at once by refilled tokens: the next call waits
     until the oldest call in the window is `window` seconds old.
