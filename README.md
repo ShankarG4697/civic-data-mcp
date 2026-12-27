@@ -106,7 +106,7 @@ update intervals (at least 30 minutes). If upstream fails, the last good answer 
 marked as coming from a stale cache, rather than an error. After start-up the server fetches all
 German gauges once in the background (about 2 s), so the first water-level question is answered
 from the cache; start-up does not wait for it, and a failed warm-up is only logged. Set
-`CIVIC_DATA_MCP_WARM_UP=0` to turn it off.
+`CIVIC_DATA_MCP_WARM_UP=0` (or `false`, `no`, `off`) to turn it off.
 
 **Retries.** Timeouts, network errors, 429 and 5xx are retried with exponential backoff and
 jitter, honouring `Retry-After`, within a 45-second deadline. Other errors fail at once with a

@@ -306,3 +306,24 @@ async def test_start_up_does_not_wait_for_warm_up() -> None:
         result = await client.call_tool("list_sources", {})
         await asyncio.wait_for(started.wait(), 1)  # the warm-up is running in the background
     assert not result.is_error  # answered while upstream hung; closing cancelled the warm-up
+
+
+async def test_question_during_warm_up_waits_for_it() -> None:
+    gate = asyncio.Event()
+    requests: list[httpx.Request] = []
+
+    async def slow(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        await gate.wait()
+        return httpx.Response(200, json=pegel())
+
+    server = build_server(lambda: httpx.AsyncClient(transport=httpx.MockTransport(slow)), warm=True)
+    async with Client(server) as client:
+        question = asyncio.create_task(
+            client.call_tool("get_latest", {"country": "DE", "measure": "water_level"})
+        )
+        await asyncio.sleep(0.05)  # the question arrives while the warm-up is downloading
+        gate.set()
+        result = await question
+    assert not result.is_error
+    assert len(requests) == 1  # answered from the warm-up's download, not a second one

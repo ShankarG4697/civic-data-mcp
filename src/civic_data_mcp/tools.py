@@ -19,7 +19,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
-from civic_data_mcp.cache import TTLCache, fetch_cached, utcnow
+from civic_data_mcp.cache import Cached, TTLCache, fetch_cached, utcnow
 from civic_data_mcp.models import Dataset, DatasetSummary, Location, Reading
 from civic_data_mcp.sources import Source, UpstreamError, make_client
 from civic_data_mcp.sources.data_gov_sg import DataGovSg, DataGovSgCatalogue
@@ -27,6 +27,7 @@ from civic_data_mcp.sources.govdata import GovData
 from civic_data_mcp.sources.pegelonline import Pegelonline
 
 log = logging.getLogger(__name__)
+WARM = ("DE", "water_level")  # fetched in the background after start-up, see warm_up
 
 # Reads public data from the internet; calling twice does no harm.
 READ_ONLY = ToolAnnotations(
@@ -69,6 +70,14 @@ class State:
     sg_catalogue: DataGovSgCatalogue
     de_catalogue: GovData
     cache: TTLCache[list[Reading]] = field(default_factory=TTLCache)
+    warming: asyncio.Task[None] | None = None  # the background fetch of WARM, while it runs
+
+    async def fetch(self, country: str, measure: str) -> Cached[list[Reading]]:
+        """Readings via the cache. A question about WARM waits for a running warm-up instead of
+        starting a second full download."""
+        if self.warming and (country, measure) == WARM:
+            await asyncio.shield(self.warming)  # a cancelled question must not cancel it
+        return await fetch_cached(self.cache, self.sources[country], measure)
 
 
 async def warm_up(cache: TTLCache[list[Reading]], source: Source, measure: str) -> None:
@@ -80,7 +89,7 @@ async def warm_up(cache: TTLCache[list[Reading]], source: Source, measure: str) 
     try:
         await fetch_cached(cache, source, measure)
     except Exception as exc:
-        log.warning("warm-up of %s %s failed: %s", source.id, measure, exc)
+        log.warning("warm-up of %s %s failed: %s", source.id, measure, exc, exc_info=True)
 
 
 def lifespan_with(
@@ -94,19 +103,18 @@ def lifespan_with(
                 sg_catalogue=DataGovSgCatalogue(http),
                 de_catalogue=GovData(http),
             )
-            # Started, not awaited: start-up never waits for upstream.
-            task = (
-                asyncio.create_task(warm_up(state.cache, state.sources["DE"], "water_level"))
-                if warm
-                else None
-            )
+            if warm:  # started, not awaited: start-up never waits for upstream
+                country, measure = WARM
+                state.warming = asyncio.create_task(
+                    warm_up(state.cache, state.sources[country], measure)
+                )
             try:
                 yield state
             finally:
-                if task:
-                    task.cancel()
+                if state.warming:
+                    state.warming.cancel()
                     with suppress(asyncio.CancelledError):
-                        await task  # done before the HTTP client closes
+                        await state.warming  # done before the HTTP client closes
 
     return lifespan
 
@@ -220,7 +228,7 @@ def register(mcp: MCPServer) -> None:
         state = _state(ctx)
         source = state.sources[country]
         with _as_tool_errors():
-            cached = await fetch_cached(state.cache, source, measure)
+            cached = await state.fetch(country, measure)
         stations = {
             r.station_id: Station(id=r.station_id, name=r.station_name, location=r.location)
             for r in cached.value
@@ -251,7 +259,7 @@ def register(mcp: MCPServer) -> None:
         state = _state(ctx)
         source = state.sources[country]
         with _as_tool_errors():
-            cached = await fetch_cached(state.cache, source, measure)
+            cached = await state.fetch(country, measure)
         max_age = max(STALE_INTERVALS * source.update_intervals[measure], STALE_FLOOR)
         now = utcnow()
         found = [r for r in cached.value if _matches(r, name_contains)]
