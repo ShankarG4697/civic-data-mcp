@@ -20,11 +20,18 @@ First release: a read-only MCP server over Singapore and German public open data
   notes; GovData catalogue keyword search and describe, with each dataset's licences.
 - One `Reading` model for all sources, with UTC observation time, source, licence, age and a
   stale flag.
-- A token-bucket rate limiter per source, sized below data.gov.sg's keyless limit.
+- A rate limiter per source. data.gov.sg real-time calls go through a sliding window of 6 calls
+  per 11 seconds, below its keyless limit, so up to 6 go at once. The catalogues and PEGELONLINE
+  use a gentler token bucket.
 - Retries with exponential backoff and jitter on timeouts, network errors, 429 and 5xx,
   honouring `Retry-After`, within a 45-second deadline.
 - An in-memory cache with a TTL per measure, reporting each answer's age; it serves the last
   good answer, marked stale, when upstream fails.
+- `get_latest` states source, licence and licence link once per response, not on every reading
+  (20 stations: 7.6 KB down to 5.1 KB).
+- The PEGELONLINE gauge list loads in the background at start-up, so the first water-level
+  question is answered from cache; `CIVIC_DATA_MCP_WARM_UP=0` turns it off.
+- A live eval script, `evals/run_evals.py`, with results in `evals/EVALS.md`.
 - Tests that replay recorded API responses, with request headers stripped and personal data
   redacted, and a test that checks every recording; a test over stdio.
 - CI: ruff, mypy strict and pytest on every push and pull request.
