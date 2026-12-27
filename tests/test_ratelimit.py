@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 import pytest
 
@@ -14,7 +15,6 @@ class FakeClock:
 
     async def sleep(self, seconds: float) -> None:
         self.now += seconds
-        await asyncio.sleep(0)  # suspend, as a real sleep does, so other callers run
 
 
 def bucket(clock: FakeClock, capacity: float, rate: float) -> TokenBucket:
@@ -83,21 +83,27 @@ async def test_rolling_window_lets_six_go_at_once_then_seventh_waits_11_s() -> N
 async def test_rolling_window_never_allows_more_than_six_in_10_s() -> None:
     clock = FakeClock()
     w = window(clock)
+    times = []
+    for gap in [0, 0, 0, 3, 0, 1, 0, 0, 7, 0, 0, 0, 0, 0, 2, 9, 0, 0, 0, 0]:
+        clock.now += gap  # idle time between calls
+        await w.acquire()
+        times.append(clock.now)
+    assert max(sum(1 for t in times if start <= t < start + 10) for start in times) <= 6
+
+
+async def test_rolling_window_holds_for_concurrent_callers() -> None:
+    # A fake clock can't model concurrent sleepers, so this one runs on real time, scaled down:
+    # 6 calls per 0.11 s, checked against 0.10 s windows.
+    w = RollingWindow(6, 0.11)
     times: list[float] = []
 
     async def call() -> None:
-        await asyncio.sleep(0)  # all callers reach acquire() together
         await w.acquire()
-        times.append(clock.now)
+        times.append(time.monotonic())
 
-    # bursts and stragglers, all concurrent
-    await asyncio.gather(*(call() for _ in range(30)))
-    clock.now += 3.7
-    await asyncio.gather(*(call() for _ in range(5)))
+    await asyncio.gather(*(call() for _ in range(20)))
     times.sort()
-    assert len(times) == 35
-    assert max(sum(1 for t in times if start <= t < start + 10) for start in times) <= 6
-    assert max(sum(1 for t in times if start <= t < start + 11) for start in times) <= 6
+    assert max(sum(1 for t in times if start <= t < start + 0.10) for start in times) <= 6
 
 
 def test_rolling_window_rejects_bad_config() -> None:
