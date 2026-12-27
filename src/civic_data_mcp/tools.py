@@ -15,7 +15,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from civic_data_mcp.cache import TTLCache, fetch_cached, utcnow
 from civic_data_mcp.models import Dataset, DatasetSummary, Location, Reading
@@ -125,6 +125,8 @@ class StationList(BaseModel):
 
 class LatestReading(BaseModel):
     """A Reading without source, licence and licence_url: LatestReadings states them once."""
+
+    model_config = ConfigDict(extra="forbid")  # a field added to Reading must be added here too
 
     station_id: str
     station_name: str | None
