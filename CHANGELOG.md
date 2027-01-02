@@ -6,7 +6,7 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0] - not yet released
+## [0.1.0] - 2027-01-02
 
 First release: a read-only MCP server over Singapore and German public open data.
 
@@ -42,4 +42,5 @@ First release: a read-only MCP server over Singapore and German public open data
 - Latest values only; no history, forecasts or search by location.
 - PEGELONLINE gauges that report against sea level (m+NN) are skipped.
 
-[Unreleased]: https://github.com/ShankarG4697/civic-data-mcp/commits/master
+[Unreleased]: https://github.com/ShankarG4697/civic-data-mcp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ShankarG4697/civic-data-mcp/releases/tag/v0.1.0
